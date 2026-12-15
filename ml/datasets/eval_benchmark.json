@@ -1,0 +1,82 @@
+{
+  "provenance": {
+    "description": "Curated synthetic Computer Science & Engineering evaluation benchmark created specifically for PathPilot AI unit/offline evaluation.",
+    "author": "PathPilot AI Engineering Suite",
+    "note": "Metrics computed on this benchmark validate retrieval ranking, cosine similarity ordering, and deterministic skill-gap calculations. They do NOT represent external real-world user generalization."
+  },
+  "rag_corpus": [
+    {
+      "doc_id": "os_notes",
+      "filename": "operating_systems.pdf",
+      "page": 1,
+      "text": "Virtual memory uses page tables and the Translation Lookaside Buffer (TLB) to translate virtual addresses into physical RAM frames efficiently."
+    },
+    {
+      "doc_id": "os_notes",
+      "filename": "operating_systems.pdf",
+      "page": 2,
+      "text": "Deadlock requires four Coffman conditions: mutual exclusion, hold and wait, no preemption, and circular wait."
+    },
+    {
+      "doc_id": "db_notes",
+      "filename": "databases.pdf",
+      "page": 1,
+      "text": "B-Tree indexes keep keys sorted to support O(log n) equality and range predicates, whereas hash indexes only support equality lookups."
+    },
+    {
+      "doc_id": "ml_notes",
+      "filename": "machine_learning.pdf",
+      "page": 1,
+      "text": "L2 Ridge regularization penalizes the sum of squared weights to reduce model variance and prevent overfitting on high-dimensional features."
+    }
+  ],
+  "rag_queries": [
+    {
+      "query": "How do page tables and the TLB accelerate virtual memory translation?",
+      "expected_doc_id": "os_notes",
+      "expected_page": 1,
+      "required_terms": ["tlb", "page", "virtual"]
+    },
+    {
+      "query": "What are the four Coffman conditions for deadlock?",
+      "expected_doc_id": "os_notes",
+      "expected_page": 2,
+      "required_terms": ["deadlock", "mutual", "circular"]
+    },
+    {
+      "query": "Why use a B-Tree index instead of a hash index for range queries?",
+      "expected_doc_id": "db_notes",
+      "expected_page": 1,
+      "required_terms": ["b-tree", "range", "hash"]
+    },
+    {
+      "query": "How does Ridge L2 regularization prevent overfitting?",
+      "expected_doc_id": "ml_notes",
+      "expected_page": 1,
+      "required_terms": ["ridge", "regularization", "overfitting"]
+    }
+  ],
+  "skill_gap_cases": [
+    {
+      "name": "AI Engineer Candidate",
+      "target_career_slug": "ai-engineer",
+      "student_proficiencies": {
+        "python": 85.0,
+        "nlp-rag": 80.0,
+        "ai-agents": 75.0,
+        "backend-apis": 70.0
+      },
+      "expected_top_career_slug": "ai-engineer"
+    },
+    {
+      "name": "Frontend Candidate",
+      "target_career_slug": "frontend-developer",
+      "student_proficiencies": {
+        "javascript-typescript": 88.0,
+        "react-frontend": 85.0,
+        "css-ui-accessibility": 82.0
+      },
+      "expected_top_career_slug": "frontend-developer"
+    }
+  ]
+}
