@@ -2,60 +2,170 @@
 
 **An Intelligent AI-Powered Personalized Learning & Career Readiness Platform**
 
-PathPilot AI is a full-stack AI/ML web application built for Computer Science Engineering students preparing for technical internships and software engineering / AI / ML placements. It integrates grounded Retrieval-Augmented Generation (RAG), deterministic Machine Learning skill-gap analysis, explainable recommendations, LangGraph multi-agent orchestration, dynamic learning roadmaps, real-data analytics, and downloadable PDF reports.
+[![Backend FastAPI](https://img.shields.io/badge/Backend-FastAPI_0.115+-244B3B?style=flat-square)](https://fastapi.tiangolo.com/)
+[![Frontend React](https://img.shields.io/badge/Frontend-React_18_+_TypeScript-244B3B?style=flat-square)](https://react.dev/)
+[![AI LangGraph + Gemini](https://img.shields.io/badge/AI-LangGraph_+_Gemini-78917B?style=flat-square)](https://langchain-ai.github.io/langgraph/)
+[![Database PostgreSQL + ChromaDB](https://img.shields.io/badge/Data-PostgreSQL_16_+_ChromaDB-78917B?style=flat-square)](https://www.postgresql.org/)
+[![License MIT](https://img.shields.io/badge/License-MIT-D8CBB5?style=flat-square)](LICENSE)
+
+PathPilot AI helps Computer Science and engineering students turn scattered lecture PDFs, self-assessments, coding repositories, and career goals into a structured, measurable preparation plan. Instead of offering an ungrounded chatbot, the platform combines grounded Retrieval-Augmented Generation (RAG), deterministic Machine Learning skill-gap scoring, a LangGraph multi-agent orchestrator, a NetworkX skill knowledge graph, and real-time portfolio and resume analysis inside a responsive SaaS web application.
 
 ---
 
-## Problem Statement
-Undergraduate engineering students often struggle to connect scattered lecture PDFs, self-study tutorials, and placement requirements into a measurable plan. Generic chatbots hallucinate answers without source citations and lack visibility into a student's actual skill gaps or weekly schedule. **PathPilot AI** bridges this gap with a student-isolated, evidence-backed learning and career readiness platform.
+## Table of Contents
+1. [Live Application](#live-application)
+2. [Problem Statement & Target Audience](#problem-statement--target-audience)
+3. [Implemented Features](#implemented-features)
+4. [Visual Design & Theme System](#visual-design--theme-system)
+5. [Screenshots & Demo](#screenshots--demo)
+6. [Technology Stack](#technology-stack)
+7. [System Architecture](#system-architecture)
+8. [Project Structure](#project-structure)
+9. [Installation & Local Development](#installation--local-development)
+10. [Environment Variables](#environment-variables)
+11. [Render Deployment](#render-deployment)
+12. [Testing & ML Evaluation](#testing--ml-evaluation)
+13. [Limitations & Future Roadmap](#limitations--future-roadmap)
+14. [Additional Documentation](#additional-documentation)
+15. [License](#license)
 
 ---
 
-## Key Features
-- **Authentication & Student Profiles:** Bcrypt password hashing, HS256 JWT authentication, protected routes, degree/semester tracking, study preferences, and onboarding wizard.
-- **AI Document Intelligence (PDF + ChromaDB):** Strict PDF validation (`%PDF-` magic bytes, 15 MB cap), PyMuPDF text extraction, overlapping recursive chunking, Sentence Transformers (`all-MiniLM-L6-v2`) embeddings, and strict per-student vector isolation.
-- **RAG Academic Assistant:** Semantic retrieval, cosine similarity ranking, grounded answers with document & page citations, prompt-injection delimiters, low-context abstention, and persistent multi-conversation history.
-- **Adaptive AI Quiz Generator:** Generates validated beginner/intermediate/advanced MCQs from uploaded PDFs or target skills, scores deterministically with explanations, and calibrates student skill proficiency.
-- **ML Skill-Gap Analyzer:** Calculates `Skill Gap = max(0, Target Proficiency - Student Proficiency)`, ranks 7 CSE career paths via Scikit-learn Cosine Similarity, identifies weak topics, and guards exploratory K-Means behind a minimum sample threshold (`>= 10` real students).
-- **Explainable Recommendation Engine:** Topological prerequisite sorting, content-based resource matching (aligned to learning style & difficulty), study-hour estimation, and transparent reasoning.
-- **LangGraph Multi-Agent System:** Coordinator + 5 specialized agents (`Academic Tutor`, `Skill Analysis`, `Career Planning`, `Quiz Agent`, `Progress Monitoring`) with typed state, bounded retries, execution traces, and deterministic service boundaries.
-- **Dynamic Roadmap & Real-Data Analytics:** Week-by-week prerequisite roadmap with live progress tracking, interactive Recharts dashboards backed 100% by database records, and ReportLab PDF exports (`progress`, `skills`, `roadmap`).
-- **Career Readiness Intelligence & Technical Showcase:** Four-dimension readiness scoring (`40%` Skills, `25%` Aptitude, `20%` Projects/ATS, `15%` Interviews) plus an interactive showcase of architecture telemetry and ML/RAG metrics.
-- **AI Resume Analyzer & Mock Interview Studio:** PDF resume parsing with ATS job-description keyword matching alongside role-specific technical/HR mock interviews with rubric grading and persisted history.
-- **GitHub Portfolio Evaluator & Knowledge Graph:** Real GitHub REST API inspection (`httpx`, optional transient PAT header) plus a NetworkX directed graph linking careers, skills, prerequisites, resources, and repositories.
-- **Adaptive Study Planner, Smart Job Matcher & Achievements:** Personalized weekly study schedules, real job-posting skill alignment + application tracking, learning streaks, and 8 achievement badges.
+## Live Application
+
+PathPilot AI is deployed as two separate services on Render: a static React Single Page Application and a FastAPI REST API web service.
+
+| Service | Render Deployment | Live URL |
+| :--- | :--- | :--- |
+| **Frontend Application** | Render Static Site (`frontend/`) | https://pathpilot-ai-app.onrender.com |
+| **Backend API Service** | Render Web Service (`backend/`) | https://pathpilot-ai-backend-mma2.onrender.com |
+| **API Health Check** | Live DB & LLM Status (`GET /api/health`) | https://pathpilot-ai-backend-mma2.onrender.com/api/health |
+
+> **Note:** On Render free-tier instances, the backend service may take 30–60 seconds to wake after periods of inactivity. Querying `/api/health` confirms PostgreSQL connectivity and active LLM configuration (`gemini_live` or `local_fallback`).
 
 ---
 
-## Architecture
+## Problem Statement & Target Audience
 
-```mermaid
-flowchart LR
-    UI["React + TypeScript + Tailwind + Recharts"] -->|REST + JWT| API["FastAPI Backend"]
-    API --> AUTH["JWT, Bcrypt, SlowAPI, Isolation Guards"]
-    API --> DB[("PostgreSQL / SQLAlchemy + Alembic")]
-    API --> VDB[("ChromaDB Vector Store")]
-    API --> RAG["PyMuPDF + SentenceTransformers + Gemini"]
-    API --> ML["Scikit-learn + NumPy + Pandas"]
-    API --> LG["LangGraph Multi-Agent Workflow"]
-```
+### Target Audience
+- Undergraduate Computer Science and engineering students.
+- Candidates preparing for software engineering, backend, frontend, data science, AI/ML, and cybersecurity internships or placements.
+- Academic mentors and technical reviewers evaluating applied full-stack AI/ML engineering.
 
-For deeper documentation, see:
-- [PROJECT_PLAN.md](PROJECT_PLAN.md)
-- [ARCHITECTURE.md](ARCHITECTURE.md)
-- [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)
-- [docs/TECHNICAL_GUIDE.md](docs/TECHNICAL_GUIDE.md)
-- [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)
-- [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md)
+### Problems Solved
+- **Scattered study materials:** Students upload course PDFs into a per-student isolated ChromaDB vector store and ask grounded questions with filename and page citations.
+- **Unclear career readiness:** Students see exact skill gaps against 7 seeded engineering roles, composite readiness across 4 evidence pillars, and ATS resume keyword alignment against real job descriptions.
+- **Static checklists:** Roadmaps, weekly adaptive study planners, and recommendations automatically recalculate when quiz scores or topic completions change.
+- **Unverified AI claims:** Deterministic math (quiz grading, cosine similarity, ATS coverage, readiness weights) runs strictly in Python services while LLM reasoning is bounded to synthesis, MCQ authoring, resume tips, and rubric coaching.
+
+---
+
+## Implemented Features
+
+All features listed below are implemented in `backend/app/` and `frontend/src/` and verified against the codebase.
+
+### Core Learning & Assessment Platform
+| Module | What It Does | Practical Student Benefit |
+| :--- | :--- | :--- |
+| **Authentication & Profiles** | Registration, login, bcrypt password hashing, HS256 JWT tokens, protected routes, degree/semester tracking, and weekly study preferences (`/register`, `/login`, `/onboarding`, `/settings`). | Isolates each student's documents, conversations, quiz scores, roadmaps, and career targets. |
+| **AI Document Intelligence** | Validates `.pdf` uploads (`<= 15 MB`, `%PDF-` magic bytes), extracts text page-by-page with PyMuPDF, chunks text with overlap, generates Sentence Transformer embeddings, stores vectors in ChromaDB, previews extracted chunks, and deletes files cleanly (`/documents`). | Turns lecture notes and textbooks into searchable, inspectable study collections with strict per-user access control. |
+| **RAG Academic Assistant** | Embeds student questions, performs per-user similarity search over uploaded PDFs, filters by relevance threshold, wraps context inside untrusted-document delimiters, returns filename/page citations + retrieval debug info, and persists multi-turn conversations (`/assistant`). | Answers academic questions grounded in a student's own notes and abstains explicitly when context is insufficient. |
+| **Multi-Agent AI Assistant** | LangGraph `StateGraph` with a Coordinator + 5 specialized agents (`Academic Tutor`, `Skill Analysis`, `Career Planning`, `Quiz Agent`, `Progress Monitoring`), execution traces, bounded retries, and persistent DB conversation history (`/assistant`). | Routes complex requests across tutoring, career strategy, diagnostics, and progress coaching without unrestricted DB access. |
+| **Adaptive AI Quiz Generator** | Generates 4-option MCQs from uploaded PDFs or any of 21 skills (`beginner`/`intermediate`/`advanced`), hides answer keys before submission, prevents duplicate submissions (`409 Conflict`), grades deterministically, updates skill proficiency, and tracks history (`/quizzes`). | Turns passive reading into calibrated skill measurement with topic-wise explanations. |
+| **ML Skill-Gap & Career Matcher** | Computes `Skill Gap = max(0, Target - Current)`, prioritizes gaps by importance and core weights, and ranks 7 CSE career profiles using Scikit-learn `cosine_similarity`; includes an exploratory K-Means guard requiring `>= 10` real assessed profiles (`/skill-gap`, `/careers`). | Reveals exact technical deficiencies and quantifies similarity to target engineering roles. |
+| **Personalized Recommendations** | Topologically sorts prerequisites, aligns learning resources to student `learning_style` and difficulty, generates plain-English explanations, and syncs completion bidirectionally with roadmap topics (`/recommendations`). | Tells students what to learn next, why it matters, and which prerequisites come first. |
+| **Dynamic Learning Roadmap & Analytics** | Builds week-by-week roadmaps respecting weekly study hours, tracks completion without overwriting completed skills on regeneration, renders Recharts analytics from stored DB records, and exports ReportLab PDF reports (`/roadmap`, `/analytics`). | Keeps weekly preparation structured and generates shareable Progress, Skills, and Roadmap PDFs. |
+
+### Advanced Career Readiness & Intelligence Modules
+| Module | What It Does | Practical Student Benefit |
+| :--- | :--- | :--- |
+| **Career Readiness Intelligence** | Computes a weighted composite score across 4 pillars (`40%` Skills, `25%` Quiz Aptitude, `20%` Projects/ATS, `15%` Mock Interviews) with evidence logs and flagged weaknesses (`/readiness`). | Surfaces exactly which evidence pillar is holding back placement readiness. |
+| **AI Resume Analyzer** | Parses uploaded PDF resumes via PyMuPDF (`<= 10 MB`), extracts detected sections/skills, computes ATS keyword coverage against an optional pasted job description, and saves actionable recommendations (`/resume`). | Identifies missing target keywords before applying to internships or full-time roles. |
+| **AI Mock Interview Studio** | Generates role-specific `technical`, `hr`, or `mixed` questions with explicit rubrics, scores submitted answers, gives constructive improvement feedback, logs progress, and saves transcripts (`/interviews`). | Lets students rehearse technical explanations and behavioral STAR responses anytime. |
+| **GitHub Portfolio Evaluator** | Queries the live GitHub REST API via `httpx` (with optional transient `X-GitHub-Token` header never stored in DB) to inspect public non-fork repos for READMEs, tests, CI workflows, licenses, and languages (`/github`). | Benchmarks real repository engineering hygiene against industry expectations. |
+| **Adaptive Learning Planner** | Generates a weekly study/revision/quiz schedule paced to a student's available hours and recent weak quiz topics, with interactive completion toggles (`/planner`). | Translates broad skill gaps into day-by-day actionable study sessions. |
+| **Smart Job & Internship Matcher** | Compares student skill proficiency against 5 seeded career benchmark templates plus real job descriptions saved by the student, explains missing skills, and tracks application statuses (`saved`, `applied`, `interviewing`, `offer`, `rejected`) (`/jobs`). | Helps students prioritize realistic postings and manage their application pipeline. |
+| **Knowledge Graph** | Constructs a `networkx.DiGraph` linking careers, skills, prerequisites, curated learning resources, and analyzed GitHub repositories, scoring high-leverage skill unlocks by shortest path and downstream centrality (`/knowledge-graph`). | Visualizes how foundational skills unlock advanced career requirements. |
+| **Gamification & Achievements** | Tracks daily active streaks, longest streak, deterministic XP points, and unlock status across 8 milestone badges backed by verified DB timestamps (`/achievements`). | Encourages consistent daily study habits using real recorded activity. |
+| **Technical Showcase** | Exposes live runtime configuration (LLM mode, embedding dimension, indexed chunks, seeded taxonomy counts), architecture pillars, and ML/RAG benchmark outputs inside the app (`/showcase`). | Gives technical reviewers and recruiters transparent visibility into the platform internals. |
+
+---
+
+## Visual Design & Theme System
+
+PathPilot AI features a custom **Warm Botanical** design system defined through centralized CSS custom properties in [frontend/src/index.css](frontend/src/index.css) and Tailwind tokens in [frontend/tailwind.config.js](frontend/tailwind.config.js), completely avoiding generic blue/cyan AI templates.
+
+- **Warm Botanical Palette:**
+  - **Primary Brand Accents:** Deep Forest Green (`#244B3B`), Dark Forest hover (`#19382D`), Muted Sage (`#78917B`), and Soft Sage (`#E3EADF`).
+  - **Light Mode (Default):** Warm off-white canvas (`#F7F5EF`), pure white card surfaces (`#FFFFFF`), secondary subtle surfaces (`#EEECE4`), warm stone borders (`#E5E2D8`), and deep charcoal ink (`#292D29` primary, `#74776E` secondary).
+  - **Dark Mode (Optional):** Botanical forest charcoal canvas (`#202720`), elevated card surface (`#29332B`), secondary surface (`#313C33`), muted sage buttons (`#78917B` with `#17251C` button text), warm cream typography (`#F3F1E9` primary, `#B7BCAF` secondary), and slate-olive borders (`#414C42`).
+  - **Supporting Earth Tones:** Warm Sand (`#D8CBB5`), Muted Terracotta (`#B66E52`), Soft Gold (`#B99A5E`), Botanical Success (`#557C5C`), Warning (`#B88B45`), and Error (`#B45F56`).
+- **Theme Switching & Zero-Flicker Persistence:**
+  - Managed via [ThemeContext.tsx](frontend/src/context/ThemeContext.tsx) (`pathpilot_theme` in `localStorage`) with a header toggle in [AppShell.tsx](frontend/src/components/AppShell.tsx), theme selector in Settings, and Light mode enforced by default for first-time visitors.
+  - An inline pre-paint script in [frontend/index.html](frontend/index.html) applies the `.dark` class before React mounts to prevent theme flash on reload.
+- **Typography, Layout & Responsiveness:**
+  - Pairs **Inter** UI typography with **JetBrains Mono** for telemetry and code spans.
+  - Reusable UI primitives in [ui.tsx](frontend/src/components/ui.tsx) (`PageHeader`, `Badge`, `EmptyState`, `PageSkeleton`) and standardized `.pp-card`, `.pp-btn-primary`, `.pp-btn-secondary`, and `.pp-input` classes adapt across desktop sidebars, mobile drawers, tablets, and laptops.
+
+---
+
+## Screenshots & Demo
+
+Genuine application screenshots should be placed in [`docs/screenshots/`](docs/screenshots/). That directory has been created cleanly so captures can be added without breaking repository links. For a step-by-step live presentation walkthrough, see [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
+
+Recommended captures to save inside `docs/screenshots/`:
+1. `landing-light.png` — Public landing page in default Warm Botanical Light mode.
+2. `auth-login-register.png` — Student login / registration form with validation and password toggle.
+3. `dashboard-light.png` — Student dashboard showing real KPIs, skill gaps, and upcoming roadmap targets.
+4. `dashboard-dark.png` — Student dashboard in Dark mode demonstrating botanical charcoal surfaces and chart contrast.
+5. `ai-assistant-rag.png` — AI Academic Assistant displaying grounded document citations and multi-agent routing trace.
+6. `learning-roadmap.png` — Interactive week-by-week Learning Roadmap with progress completion controls.
+7. `recommendations.png` — Explainable career-aligned learning recommendations and resource links.
+8. `skill-gap-analysis.png` — ML skill-gap chart, priority table, and cosine-similarity career comparison.
+9. `analytics-reports.png` — Recharts analytics visualizations and PDF report export buttons.
+10. `readiness-and-resume.png` — Career Readiness 4-pillar breakdown and ATS Resume Analyzer view.
 
 ---
 
 ## Technology Stack
-- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, Recharts, Lucide React, Vitest
-- **Backend:** Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic, SlowAPI, ReportLab
-- **Databases:** PostgreSQL 16 (production/Docker), SQLite (zero-setup local dev/tests), ChromaDB
-- **AI & ML:** Google Gemini API (`langchain-google-genai`), LangChain, LangGraph, Sentence Transformers, PyMuPDF, Scikit-learn, NumPy, Pandas
-- **Deployment:** Docker, Docker Compose, Nginx, Vercel-compatible frontend
+
+Every dependency below is verified in [backend/requirements.txt](backend/requirements.txt), [backend/pyproject.toml](backend/pyproject.toml), and [frontend/package.json](frontend/package.json).
+
+- **Frontend:** React 18 (`18.3.1`), TypeScript (`5.6.3`), Vite (`5.4.11`), React Router DOM (`6.28.0`), Tailwind CSS (`3.4.15`), Recharts (`2.13.3`), Lucide React (`0.460.0`).
+- **Backend:** Python 3.12, FastAPI (`>=0.115.0`), Uvicorn (`>=0.32.0`), Pydantic v2 (`>=2.9.0`), Pydantic Settings (`>=2.6.0`), SQLAlchemy 2.0 (`>=2.0.36`), Alembic (`>=1.14.0`), `python-multipart`, ReportLab (`>=4.2.5`), `httpx` (`>=0.27.2`).
+- **Database:** PostgreSQL 16 (`psycopg[binary] >=3.2.0`) for production & Docker; SQLite for zero-setup local development and automated testing.
+- **AI & Machine Learning:** Google Gemini API via `langchain-google-genai` (`>=2.0.0`), LangGraph (`>=0.2.45`), Scikit-learn (`>=1.5.0`), NumPy (`>=1.26.4`), Pandas (`>=2.2.3`), NetworkX (`>=3.3`).
+- **RAG & Vector Search:** PyMuPDF (`>=1.24.0`), LangChain Core & Text Splitters (`>=0.3.0`), Sentence Transformers (`all-MiniLM-L6-v2`, `>=3.2.0`), ChromaDB (`>=0.5.20`).
+- **Authentication & Security:** PyJWT (`>=2.9.0`, HS256), Bcrypt (`>=4.2.0`), Email Validator (`>=2.2.0`), SlowAPI (`>=0.1.9`) rate limiting, FastAPI CORS middleware, and per-user ownership checks.
+- **Testing & Linting:** Pytest (`>=8.3.3`), `pytest-asyncio`, FastAPI `TestClient`, Ruff (`>=0.7.0`), Vitest (`2.1.5`), React Testing Library (`16.0.1`), JSDOM (`25.0.1`).
+- **Deployment & Infrastructure:** Render Web Service + Render Static Site, Docker (multi-stage CPU-PyTorch backend & Nginx frontend), Docker Compose, GitHub Actions CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
+
+---
+
+## System Architecture
+
+### Request & Data Flow
+1. **Frontend to Backend:** The React SPA (`frontend/src/api/client.ts`) sends typed `fetch` requests to `VITE_API_URL` (or `/api` in Vite dev / Nginx proxy), attaching `Authorization: Bearer <jwt>` headers automatically and normalizing errors through `ApiError`.
+2. **Authentication Flow:** Registration hashes passwords with Bcrypt, login issues time-limited HS256 JWT tokens, and protected FastAPI dependencies (`get_current_user`) validate signatures and inject the authenticated `User` on every private endpoint.
+3. **Database Interaction:** FastAPI routers delegate to pure services using SQLAlchemy 2.0 sessions across 26 normalized relational tables managed by Alembic (`cdf522d66a01` initial + `e5c6eb1f06fb` advanced modules).
+4. **RAG Document Processing:** Uploaded PDFs are checked for `%PDF-` headers and size caps, extracted per page via PyMuPDF, split into 700-character chunks (120 overlap), embedded via Sentence Transformers (or deterministic 384-d offline fallback), and stored in ChromaDB with mandatory `user_id` metadata filters plus `<untrusted_document_context>` prompt wrappers.
+5. **AI Agent Orchestration:** `backend/app/agents/orchestrator.py` runs a LangGraph `StateGraph` where a Coordinator classifies intent (Gemini-assisted or deterministic keyword fallback) and routes to Tutor, Skill Analysis, Career Planning, Quiz, or Progress agents while persisting every turn and trace to PostgreSQL/SQLite.
+6. **ML Recommendations & Readiness:** `backend/app/ml/` computes deterministic gaps (`max(0, target - current)`), cosine-similarity career rankings, and topologically sorted resource recommendations; `networkx.DiGraph` models prerequisite unlock paths; `readiness_service.py` aggregates Skills (`40%`), Aptitude (`25%`), Portfolio/ATS (`20%`), and Mock Interviews (`15%`).
+
+```mermaid
+flowchart LR
+    UI["React 18 SPA (Warm Botanical UI + Recharts)"] -->|REST JSON + Bearer JWT| API["FastAPI Gateway + SlowAPI + CORS"]
+    API --> SVC["Domain Services (Readiness, Resume ATS, Interviews, Planner, Jobs, Showcase)"]
+    API --> DB[("PostgreSQL 16 / SQLite (26 Tables + Alembic)")]
+    SVC --> DB
+    SVC --> RAG["RAG Pipeline (PyMuPDF -> Splitter -> SentenceTransformers -> ChromaDB)"]
+    SVC --> ML["Scikit-learn Skill Gap & Cosine Recommender"]
+    SVC --> KG["NetworkX Knowledge Graph"]
+    SVC --> LG["LangGraph Coordinator + 5 Specialist Agents"]
+    SVC --> GH["GitHub REST API Client (httpx)"]
+    RAG --> GEM["Google Gemini API (or Deterministic Fallback)"]
+    LG --> GEM
+```
 
 ---
 
@@ -63,38 +173,57 @@ For deeper documentation, see:
 
 ```text
 PathPilot AI/
+├── .github/workflows/
+│   └── ci.yml                          # Ruff lint, Pytest, ML eval, Vitest, Vite build & Docker check
 ├── backend/
-│   ├── alembic/              # Database migrations
+│   ├── alembic/versions/
+│   │   ├── cdf522d66a01_initial_schema.py
+│   │   └── e5c6eb1f06fb_advanced_modules.py
 │   ├── app/
-│   │   ├── agents/           # LangGraph multi-agent orchestrator
-│   │   ├── api/              # FastAPI REST endpoints
-│   │   ├── core/             # Config, JWT security, logging, rate limiter
-│   │   ├── db/               # Session, base, idempotent seed data
-│   │   ├── ml/               # Skill-gap analyzer & recommendation engine
-│   │   ├── models/           # 26 normalized SQLAlchemy ORM models
-│   │   ├── rag/              # PyMuPDF, embeddings, ChromaDB, RAG pipeline
-│   │   ├── schemas/          # Pydantic request/response schemas
-│   │   └── services/         # Core & advanced domain services
-│   ├── Dockerfile
+│   │   ├── agents/orchestrator.py      # LangGraph 6-agent workflow
+│   │   ├── api/                        # 20 FastAPI routers (auth, docs, chat, quizzes, readiness, etc.)
+│   │   ├── core/                       # Config, logging, SlowAPI rate limiter, JWT/bcrypt security
+│   │   ├── db/                         # SQLAlchemy base, session, and idempotent seed_database()
+│   │   ├── ml/                         # skill_gap.py, recommender.py
+│   │   ├── models/                     # 26 SQLAlchemy 2.0 ORM models across 7 modules
+│   │   ├── rag/                        # pdf_processor.py, embeddings.py, vector_store.py, rag_service.py
+│   │   ├── schemas/                    # Pydantic v2 schemas
+│   │   ├── services/                   # 13 domain services (quiz, roadmap, reports, readiness, resume, github, etc.)
+│   │   └── main.py                     # FastAPI app factory, CORS, exception handlers & router mounts
+│   ├── Dockerfile                      # Multi-stage CPU-PyTorch container running as non-root appuser
 │   ├── pyproject.toml
 │   └── requirements.txt
 ├── frontend/
 │   ├── src/
-│   │   ├── api/              # Typed REST & file-download client
-│   │   ├── components/       # AppShell, ProtectedRoute, UI primitives
-│   │   ├── context/          # AuthContext, ThemeContext (Warm Botanical light/dark)
-│   │   ├── pages/            # 23 application pages
-│   │   └── types/            # Shared TypeScript interfaces
+│   │   ├── api/client.ts               # Typed REST & Blob download client
+│   │   ├── components/                 # AppShell, ConfirmDialog, ErrorBoundary, ProtectedRoute, ui.tsx
+│   │   ├── context/                    # AuthContext, ThemeContext (Warm Botanical light/dark), ToastContext
+│   │   ├── pages/                      # 23 routed React pages
+│   │   ├── test/                       # Vitest + React Testing Library suite
+│   │   ├── types/index.ts              # Shared TypeScript interfaces
+│   │   ├── App.tsx
+│   │   └── index.css                   # Warm Botanical CSS variables & utility classes
 │   ├── Dockerfile
 │   ├── nginx.conf
-│   ├── vercel.json
-│   └── package.json
+│   ├── package.json
+│   └── tailwind.config.js
 ├── ml/
-│   ├── datasets/             # Provenance-documented evaluation dataset
-│   └── evaluation/           # Precision@K, Recall@K, MRR, Cosine evaluation
-├── docs/                     # Technical guide, demo script, test report
-├── scripts/                  # Database seed script
-├── tests/                    # Pytest unit & integration test suite
+│   ├── datasets/eval_benchmark.json    # Curated synthetic benchmark dataset
+│   └── evaluation/evaluate.py          # Retrieval Precision@K, Recall@K, MRR & Cosine eval script
+├── docs/
+│   ├── screenshots/                    # Directory reserved for real application screenshots
+│   ├── ARCHITECTURE.md
+│   ├── API_DOCUMENTATION.md
+│   ├── DATABASE_SCHEMA.md
+│   ├── AI_ML_DESIGN.md
+│   ├── AGENT_WORKFLOW.md
+│   ├── DEPLOYMENT.md
+│   ├── SECURITY.md
+│   ├── DEMO_SCRIPT.md
+│   ├── TECHNICAL_GUIDE.md
+│   └── TESTING.md
+├── scripts/dev_seed.py                 # Standalone DB initialization & idempotent seeding script
+├── tests/                              # 8 Pytest modules + conftest.py
 ├── docker-compose.yml
 ├── .env.example
 └── LICENSE
@@ -102,80 +231,196 @@ PathPilot AI/
 
 ---
 
-## Environment Configuration
-Copy `.env.example` to `.env`:
+## Installation & Local Development
 
-```bash
-cp .env.example .env
+### Prerequisites
+- **Python 3.12** (recommended; supports `>=3.11`)
+- **Node.js 20+** and **npm**
+- **Docker Desktop** (optional, for containerized PostgreSQL + Nginx deployment)
+
+### 1. Environment Configuration
+From the repository root in Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
 ```
 
-Key environment variables:
-- `JWT_SECRET_KEY`: Random 32+ character secret for signing JWT tokens.
-- `DATABASE_URL`: PostgreSQL connection string (`postgresql+psycopg://...`) or SQLite (`sqlite:///./data/pathpilot.db`).
-- `GEMINI_API_KEY`: Optional Google Gemini API key from Google AI Studio. When omitted, PathPilot AI runs in a clearly labeled **local development fallback mode** without crashing.
+Edit `.env` to set your `JWT_SECRET_KEY` and optionally your `GEMINI_API_KEY`. When `GEMINI_API_KEY` is omitted locally, the backend operates cleanly in local fallback mode.
 
----
+### 2. Backend Installation & Database Setup (Windows PowerShell)
 
-## Running Locally (Development)
-
-### 1. Backend Setup
 ```powershell
 cd backend
-uv venv .venv --python 3.12
-uv pip install --python .venv\Scripts\python.exe -r requirements.txt
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+```
+
+> **Tip for OneDrive / `uv` users:** If you use `uv pip install` inside a OneDrive-synced folder on Windows, pass `--link-mode=copy` to prevent filesystem hardlink errors.
+
+Run Alembic database migrations and seed initial taxonomy data (`7` careers, `21` skills, learning resources, and `5` job benchmark templates):
+
+```powershell
 .\.venv\Scripts\alembic.exe upgrade head
+cd ..
+.\backend\.venv\Scripts\python.exe scripts\dev_seed.py
+```
+
+Start the FastAPI server from `backend/`:
+
+```powershell
+cd backend
 .\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
 ```
-API OpenAPI documentation will be available at `http://localhost:8000/docs`.
 
-### 2. Frontend Setup
+- **Local API Base URL:** `http://localhost:8000/api`
+- **Interactive OpenAPI Docs:** `http://localhost:8000/docs`
+
+### 3. Frontend Installation & Development Server (Windows PowerShell)
+
+In a second terminal:
+
 ```powershell
 cd frontend
 npm install
 npm run dev
 ```
-Open `http://localhost:5173`.
+
+Open `http://localhost:5173`. Vite proxies `/api` requests automatically to `http://localhost:8000` (configured in [frontend/vite.config.ts](frontend/vite.config.ts)), or uses `VITE_API_URL` if defined.
+
+### 4. Local Docker Compose Stack (PostgreSQL 16 + Backend + Nginx)
+
+```powershell
+Copy-Item .env.example .env
+docker compose up --build
+```
+
+- **Frontend (Nginx):** `http://localhost:3000`
+- **Backend (FastAPI + Alembic startup):** `http://localhost:8000/docs`
+- **PostgreSQL 16:** `localhost:5432` (persisted via `postgres_data` and `backend_data` Docker volumes)
 
 ---
 
-## Running with Docker Compose
-```bash
-cp .env.example .env
-docker compose up --build
+## Environment Variables
+
+All backend settings are validated in [backend/app/core/config.py](backend/app/core/config.py) and templated in [.env.example](.env.example).
+
+| Variable | Required? | Default / Example | Purpose |
+| :--- | :--- | :--- | :--- |
+| `JWT_SECRET_KEY` | **Required (Prod)** | `change-this-to-a-secure-random-secret-key-at-least-32-chars` | Secret used to sign HS256 JWT tokens (`python -c "import secrets; print(secrets.token_urlsafe(32))"`). |
+| `DATABASE_URL` | **Required (Prod)** | `sqlite:///./data/pathpilot.db` | SQLAlchemy DB URL. Use `postgresql+psycopg://user:password@host:5432/dbname` on Render/PostgreSQL. |
+| `AUTO_CREATE_TABLES` | Optional | `true` | Automatically bypassed in `production` with PostgreSQL so Alembic handles schema migrations safely. |
+| `GEMINI_API_KEY` | Optional (Recommended) | *(empty)* | Google Gemini API key from Google AI Studio. Switches RAG, quizzes, resume tips, and agents from fallback to live LLM inference. |
+| `GEMINI_MODEL` | Optional | `gemini-2.5-flash` | Gemini model identifier passed to `langchain-google-genai`. |
+| `CORS_ORIGINS` | **Required (Prod)** | `http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173` | Comma-separated list of allowed frontend origins (include `https://pathpilot-ai-app.onrender.com` in production). |
+| `CHROMA_PERSIST_DIR` | Optional | `./data/chroma_db` | Directory for ChromaDB persistent vector collections. |
+| `UPLOAD_DIR` | Optional | `./data/uploads` | Directory for uploaded student PDFs and analyzed PDF resumes. |
+| `MAX_UPLOAD_SIZE_MB` | Optional | `15` | Maximum upload file size for academic PDFs. |
+| `EMBEDDING_MODEL` | Optional | `all-MiniLM-L6-v2` | Sentence Transformers embedding model name. |
+| `RAG_CHUNK_SIZE` / `RAG_CHUNK_OVERLAP` | Optional | `700` / `120` | Text splitter chunk size and character overlap (`overlap < chunk_size` validated). |
+| `RAG_TOP_K` / `RAG_MIN_RELEVANCE_SCORE` | Optional | `5` / `0.22` | Vector retrieval count and minimum cosine similarity threshold. |
+| `VITE_API_URL` | **Required (Prod Frontend)** | `http://localhost:8000/api` | Build-time Vite environment variable pointing the SPA to the backend `/api` base URL. |
+
+---
+
+## Render Deployment
+
+PathPilot AI runs in production across two Render services backed by managed PostgreSQL.
+
+### 1. Backend — Render Web Service
+- **Source Repository Root / Service Root:** Repository root with Docker ([backend/Dockerfile](backend/Dockerfile)) **or** native Python root directory `backend/`.
+- **Option A (Docker Web Service — Recommended, matches `backend/Dockerfile`):**
+  - Dockerfile Path: `backend/Dockerfile` (installs CPU-only PyTorch, runs as non-root `appuser`, executes `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000`).
+  - Persistent Disk: Mount at `/app/data` so uploaded PDFs and ChromaDB vectors survive restarts.
+- **Option B (Python Web Service with Root Directory `backend`):**
+  - **Build Command:** `pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt`
+  - **Start Command:** `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- **Backend Environment Variables (Render Dashboard):**
+  - `APP_ENV=production`
+  - `DEBUG=false`
+  - `JWT_SECRET_KEY=<32+ char random secret>`
+  - `DATABASE_URL=<Render PostgreSQL Internal/External URL using postgresql+psycopg://...>`
+  - `AUTO_CREATE_TABLES=false`
+  - `CORS_ORIGINS=https://pathpilot-ai-app.onrender.com`
+  - `GEMINI_API_KEY=<your Google AI Studio key>`
+  - `CHROMA_PERSIST_DIR=/app/data/chroma_db` and `UPLOAD_DIR=/app/data/uploads` (matching persistent disk mount)
+- **Health Check Path:** `/api/health`
+
+### 2. Frontend — Render Static Site
+- **Root Directory:** `frontend`
+- **Build Command:** `npm ci && npm run build`
+- **Publish Directory:** `dist`
+- **Rewrite Rule (Render Dashboard -> Redirects/Rewrites):** Add `Source: /*` -> `Destination: /index.html` (`Action: Rewrite`) so client-side React Router paths (`/dashboard`, `/readiness`, `/resume`, etc.) reload cleanly.
+- **Frontend Environment Variable:**
+  - `VITE_API_URL=https://pathpilot-ai-backend-mma2.onrender.com/api`
+
+### 3. Deployment Verification
+```powershell
+# Confirm backend health & database connectivity
+Invoke-RestMethod -Uri "https://pathpilot-ai-backend-mma2.onrender.com/api/health"
 ```
-- Frontend (Nginx): `http://localhost:3000`
-- Backend (FastAPI): `http://localhost:8000/docs`
-- PostgreSQL 16: `localhost:5432`
+Then open `https://pathpilot-ai-app.onrender.com`, verify default Warm Botanical Light mode, switch to Dark mode, register a test student, upload a study PDF, and confirm `/api` calls succeed without CORS errors.
 
 ---
 
 ## Testing & ML Evaluation
 
-### Backend Pytest Suite
+Commands below reflect the exact test runners configured in [backend/pyproject.toml](backend/pyproject.toml) and [frontend/package.json](frontend/package.json). When running offline without downloading HuggingFace weights, test runs use deterministic 384-d hash embeddings (`PATHPILOT_OFFLINE_EMBEDDINGS=1` in [tests/conftest.py](tests/conftest.py)) and mocked HTTP responses for external GitHub API tests.
+
+### Backend Linter & Pytest Suite
 ```powershell
+backend\.venv\Scripts\ruff.exe check backend/app tests --config backend/pyproject.toml
 backend\.venv\Scripts\python.exe -m pytest tests/ -v
 ```
+- Latest local verification run: Ruff passed (`All checks passed!`) and all **23 backend tests passed** across 8 test modules (covering auth/profile isolation, PDF validation, RAG citations & prompt-injection delimiters, quiz duplicate prevention, ML cosine/gap math, LangGraph agent persistence, bidirectional roadmap synchronization, and all 9 advanced modules).
 
-### Frontend Build & Component Tests
+### Frontend Component Tests & Production Build
 ```powershell
 cd frontend
-npm run build
 npm test
+npm run build
 ```
+- Latest local verification run: **10/10 Vitest component tests passed** (mocked `fetch` responses covering default light mode, dark mode persistence, landing/login/register, dashboard, documents, quizzes, settings, and all 9 advanced pages), and `tsc -b && vite build` built cleanly with zero TypeScript errors.
 
 ### ML & RAG Evaluation Harness
 ```powershell
 backend\.venv\Scripts\python.exe ml/evaluation/evaluate.py
 ```
+- Evaluates retrieval `precision_at_3`, `recall_at_3`, `mrr`, `top1_term_groundedness`, exact `Skill Gap = max(0, Target - Current)` checks, and cosine-similarity career matching against the documented synthetic benchmark in [ml/datasets/eval_benchmark.json](ml/datasets/eval_benchmark.json). Latest offline evaluation run reported `recall_at_3: 1.0`, `precision_at_3: 0.3333`, `mrr: 0.875`, `top1_term_groundedness: 0.75`, `skill_gap_formula_exact: true`, and `career_cosine_top1_accuracy: 1.0`.
 
 ---
 
-## Known Limitations & Future Enhancements
-- **Scanned PDFs:** Image-only PDFs without embedded text require OCR preprocessing before indexing.
-- **Exploratory Clustering:** K-Means cohort clustering activates automatically once 10+ real student profiles contain assessed skill data.
-- **Future Enhancements:** LeetCode/competitive-programming connector, spaced-repetition flashcard reviews, and streaming SSE responses for agent workflows.
+## Limitations & Future Roadmap
+
+### Current Known Limitations
+- **Image-only scanned PDFs:** Academic PDFs and resumes without selectable text layers require OCR preprocessing prior to upload.
+- **K-Means exploratory clustering threshold:** Cohort clustering automatically remains disabled (`insufficient_data`) until at least 10 real student profiles contain assessed skill vectors.
+- **Unauthenticated GitHub API rate limits:** Without an optional transient `X-GitHub-Token` header or server `GITHUB_TOKEN`, GitHub REST inspection is subject to GitHub's 60 requests/hour unauthenticated limit.
+- **Gemini dependency for live LLM generation:** Leaving `GEMINI_API_KEY` empty runs synthesis, quiz generation, and interview feedback in clearly labeled deterministic fallback mode.
+- **Single-page streaming & local execution note:** AI assistant responses currently return complete JSON payloads rather than token-by-token Server-Sent Events (SSE), and local `docker compose up --build` execution was not run in the most recent local test pass.
+
+### Future Enhancements
+- OCR fallback pipeline (e.g., Tesseract) for scanned lecture notes and image-based PDF resumes.
+- Streaming SSE responses for RAG chat and LangGraph agent steps.
+- Spaced-repetition flashcard reviews linked directly to Adaptive Study Planner schedules.
+- Additional developer coding-platform connectors (e.g., LeetCode / competitive programming telemetry) alongside GitHub.
+
+---
+
+## Additional Documentation
+
+- [System Architecture](docs/ARCHITECTURE.md)
+- [Database Schema & ER Diagram](docs/DATABASE_SCHEMA.md)
+- [REST API Reference](docs/API_DOCUMENTATION.md)
+- [AI, ML & Knowledge Graph Design](docs/AI_ML_DESIGN.md)
+- [Multi-Agent LangGraph Workflow](docs/AGENT_WORKFLOW.md)
+- [Security Architecture](docs/SECURITY.md)
+- [Deployment Guide](docs/DEPLOYMENT.md)
+- [Testing Guide](docs/TESTING.md)
+- [Live Demo Script](docs/DEMO_SCRIPT.md)
 
 ---
 
 ## License
+
 Released under the [MIT License](LICENSE).
