@@ -1,4 +1,4 @@
-# PathPilot A
+# PathPilot AI
 
 **An Intelligent AI-Powered Personalized Learning & Career Readiness Platform**
 
