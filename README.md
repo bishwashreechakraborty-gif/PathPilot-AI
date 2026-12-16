@@ -39,9 +39,10 @@ PathPilot AI is deployed as two separate services on Render: a static React Sing
 
 | Service | Render Deployment | Live URL |
 | :--- | :--- | :--- |
-| **Frontend Application** | Render Static Site (`frontend/`) | https://pathpilot-ai-app.onrender.com |
-| **Backend API Service** | Render Web Service (`backend/`) | https://pathpilot-ai-backend-mma2.onrender.com |
-| **API Health Check** | Live DB & LLM Status (`GET /api/health`) | https://pathpilot-ai-backend-mma2.onrender.com/api/health |
+| **Frontend Application** | Render Static Site (`frontend/`) | [https://pathpilot-ai-app.onrender.com](https://pathpilot-ai-app.onrender.com) |
+| **Backend API Service** | Render Web Service (`backend/`) | [https://pathpilot-ai-backend-mma2.onrender.com](https://pathpilot-ai-backend-mma2.onrender.com) |
+| **API Health Check** | Live DB & LLM Status (`GET /api/health`) | [https://pathpilot-ai-backend-mma2.onrender.com/api/health](https://pathpilot-ai-backend-mma2.onrender.com/api/health) |
+| **API Documentation** | Live FastAPI OpenAPI Docs | [Swagger UI](https://pathpilot-ai-backend-mma2.onrender.com/docs) · [ReDoc](https://pathpilot-ai-backend-mma2.onrender.com/redoc) |
 
 > **Note:** On Render free-tier instances, the backend service may take 30–60 seconds to wake after periods of inactivity. Querying `/api/health` confirms PostgreSQL connectivity and active LLM configuration (`gemini_live` or `local_fallback`).
 
@@ -118,19 +119,27 @@ PathPilot AI features a custom **Warm Botanical** design system defined through 
 
 ## Screenshots & Demo
 
-Genuine application screenshots should be placed in [`docs/screenshots/`](docs/screenshots/). That directory has been created cleanly so captures can be added without breaking repository links. For a step-by-step live presentation walkthrough, see [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
+Genuine screenshots of the running **Warm Botanical** UI are stored in [`docs/screenshots/`](docs/screenshots/). For a step-by-step live walkthrough, see [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 
-Recommended captures to save inside `docs/screenshots/`:
-1. `landing-light.png` — Public landing page in default Warm Botanical Light mode.
-2. `auth-login-register.png` — Student login / registration form with validation and password toggle.
-3. `dashboard-light.png` — Student dashboard showing real KPIs, skill gaps, and upcoming roadmap targets.
-4. `dashboard-dark.png` — Student dashboard in Dark mode demonstrating botanical charcoal surfaces and chart contrast.
-5. `ai-assistant-rag.png` — AI Academic Assistant displaying grounded document citations and multi-agent routing trace.
-6. `learning-roadmap.png` — Interactive week-by-week Learning Roadmap with progress completion controls.
-7. `recommendations.png` — Explainable career-aligned learning recommendations and resource links.
-8. `skill-gap-analysis.png` — ML skill-gap chart, priority table, and cosine-similarity career comparison.
-9. `analytics-reports.png` — Recharts analytics visualizations and PDF report export buttons.
-10. `readiness-and-resume.png` — Career Readiness 4-pillar breakdown and ATS Resume Analyzer view.
+### Landing & Student Dashboard (Light & Dark Themes)
+| View | Capture |
+| :--- | :--- |
+| **Landing Page (Warm Botanical Light)** | ![Landing Page Light](docs/screenshots/landing-light.png.png) |
+| **Landing Capabilities Overview** | ![Landing Capabilities](docs/screenshots/landing-light-1.png.png) |
+| **Dashboard (Light Mode — Default)** | ![Dashboard Light](docs/screenshots/dashboard-light.png.png) |
+| **Dashboard (Dark Mode)** | ![Dashboard Dark](docs/screenshots/dashboard-dark.png.png) |
+
+### Authentication & Core AI Modules
+| View | Capture |
+| :--- | :--- |
+| **Student Login** | ![Student Login](docs/screenshots/auth-login.png.png) |
+| **Student Registration** | ![Student Registration](docs/screenshots/auth-register.png.png) |
+| **AI Assistant (RAG Citations & Agents)** | ![AI Assistant RAG](docs/screenshots/ai-assistent-rag.png.png) |
+| **ML Skill-Gap Analysis** | ![Skill Gap Analysis](docs/screenshots/skill-gap-analysis.png.png) |
+| **Personalized Recommendations** | ![Recommendations](docs/screenshots/recommendations.png.png) |
+| **Learning Roadmap** | ![Learning Roadmap](docs/screenshots/learning-roadmap.png.png) |
+| **Analytics & PDF Reports** | ![Analytics Reports](docs/screenshots/analytics-reports.png.png) |
+| **AI Resume Analyzer (ATS)** | ![AI Resume Analyzer](docs/screenshots/resume.png.png) |
 
 ---
 
@@ -183,7 +192,7 @@ flowchart LR
 - **Vector Storage:** ChromaDB `PersistentClient` (`pathpilot_documents`) stores chunk embeddings alongside per-user ownership metadata (`user_id`).
 
 ### REST API Endpoints (`/api`)
-Interactive OpenAPI/Swagger documentation is available locally at `http://localhost:8000/docs` and documented in full in [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md).
+Interactive OpenAPI documentation is live in production via [Swagger UI](https://pathpilot-ai-backend-mma2.onrender.com/docs) and [ReDoc](https://pathpilot-ai-backend-mma2.onrender.com/redoc), available locally at `http://localhost:8000/docs`, and documented in full in [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md).
 
 | Domain | Endpoints | Auth & Protection |
 | :--- | :--- | :--- |
@@ -240,7 +249,7 @@ PathPilot AI/
 │   ├── datasets/eval_benchmark.json    # Curated synthetic benchmark dataset
 │   └── evaluation/evaluate.py          # Retrieval Precision@K, Recall@K, MRR & Cosine eval script
 ├── docs/
-│   ├── screenshots/                    # Directory reserved for real application screenshots
+│   ├── screenshots/                    # Application UI screenshots (light/dark themes & core modules)
 │   ├── ARCHITECTURE.md
 │   ├── API_DOCUMENTATION.md
 │   ├── DATABASE_SCHEMA.md
