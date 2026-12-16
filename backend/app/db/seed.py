@@ -1,5 +1,6 @@
 """Idempotent database seeder for CareerProfiles, Skills, CareerSkills, and LearningResources."""
 
+from app.models.advanced import JobOpportunity
 from app.models.career import CareerProfile, CareerSkill, LearningResource, Skill
 from sqlalchemy.orm import Session
 
@@ -460,9 +461,34 @@ def seed_database(db: Session) -> dict[str, int]:
                     )
                 )
 
+    # Seed clearly labeled Reference Role Benchmark Templates derived from CareerProfiles
+    existing_templates = {
+        j.title
+        for j in db.query(JobOpportunity).filter(JobOpportunity.is_reference_template.is_(True)).all()
+    }
+    templates_created = 0
+    for cdata in CAREERS_DATA[:5]:
+        tmpl_title = f"{cdata['name']} — Reference Role Benchmark"
+        if tmpl_title not in existing_templates:
+            req_slugs = [s[0] for s in cdata["skills"][:6]]
+            db.add(
+                JobOpportunity(
+                    user_id=None,
+                    title=tmpl_title,
+                    company="PathPilot Reference Benchmark",
+                    location="Benchmark Template (Add your own target jobs)",
+                    job_type="internship" if "Developer" in cdata["name"] or "Engineer" in cdata["name"] else "full_time",
+                    description=f"Reference benchmark derived from {cdata['name']} skill requirements: {cdata['description']}",
+                    required_skill_slugs=req_slugs,
+                    is_reference_template=True,
+                )
+            )
+            templates_created += 1
+
     db.commit()
     return {
         "skills_created": skills_created,
         "careers_created": careers_created,
         "resources_created": resources_created,
+        "job_templates_created": templates_created,
     }

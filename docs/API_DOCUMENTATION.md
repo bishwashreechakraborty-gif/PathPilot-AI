@@ -47,3 +47,18 @@ Protected endpoints require `Authorization: Bearer <jwt_access_token>`.
 - `GET /api/dashboard/summary` — Real-DB KPIs, top gaps, upcoming targets, and recommendations.
 - `GET /api/dashboard/analytics` — Quiz score trend, skill breakdown, weekly study hours, and topic completion counts.
 - `GET /api/reports/{report_type}` — Download ReportLab PDF (`progress`, `skills`, or `roadmap`).
+
+## 8. Career Readiness, Resumes & Interviews
+- `GET /api/readiness` — Compute weighted 4-dimension Career Readiness Intelligence score (`skills`, `aptitude`, `projects`, `interviews`) with evidence and weaknesses.
+- `POST /api/resumes/analyze` — Upload PDF resume (`<= 10 MB`, optional `job_description`), extract sections/skills, calculate ATS keyword alignment, and store analysis (`15/minute`).
+- `GET /api/resumes` & `DELETE /api/resumes/{resume_id}` — List or delete owned resume analyses.
+- `POST /api/interviews/start` — Start a role-specific `technical`, `hr`, or `mixed` mock interview session (`20/minute`).
+- `GET /api/interviews`, `GET /api/interviews/{interview_id}`, & `POST /api/interviews/{interview_id}/turns/{turn_id}/answer` — Retrieve interview history and submit answers for rubric evaluation (`30/minute`).
+
+## 9. GitHub Portfolio, Adaptive Planner, Jobs, Knowledge Graph & Showcase
+- `POST /api/github/evaluate` & `GET /api/github/history` — Inspect real public GitHub repositories via GitHub REST API (supports transient `X-GitHub-Token` header; never persisted) (`10/minute`).
+- `GET /api/planner`, `POST /api/planner/generate`, & `PATCH /api/planner/items/{item_id}` — Generate or toggle completion on weekly adaptive study tasks.
+- `GET /api/jobs`, `POST /api/jobs`, `DELETE /api/jobs/{job_id}`, & `POST /api/jobs/{job_id}/apply` — Score skill alignment against career benchmarks and student-saved job postings, and track application statuses.
+- `GET /api/knowledge-graph` — Build a NetworkX directed graph across careers, skills, prerequisites, resources, and GitHub projects with shortest-path priority recommendations.
+- `GET /api/achievements` — Calculate real timestamped learning streaks, XP points, and unlock status for 8 achievement badges.
+- `GET /api/showcase` — Inspect live backend configuration, architecture pillars, and ML/RAG benchmark metrics.

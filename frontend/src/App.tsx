@@ -6,6 +6,15 @@ import { AppShell } from './components/AppShell';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AnalyticsPage } from './pages/AnalyticsPage';
+import { ReadinessPage } from './pages/ReadinessPage';
+import { ResumeAnalyzerPage } from './pages/ResumeAnalyzerPage';
+import { MockInterviewPage } from './pages/MockInterviewPage';
+import { GitHubEvaluatorPage } from './pages/GitHubEvaluatorPage';
+import { PlannerPage } from './pages/PlannerPage';
+import { JobMatcherPage } from './pages/JobMatcherPage';
+import { KnowledgeGraphPage } from './pages/KnowledgeGraphPage';
+import { AchievementsPage } from './pages/AchievementsPage';
+import { ShowcasePage } from './pages/ShowcasePage';
 import { AssistantPage } from './pages/AssistantPage';
 import { CareersPage } from './pages/CareersPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -125,6 +134,96 @@ export function App() {
                 <ProtectedRoute>
                   <AppShell>
                     <AnalyticsPage />
+                  </AppShell>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/readiness"
+              element={
+                <ProtectedRoute>
+                  <AppShell>
+                    <ReadinessPage />
+                  </AppShell>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/resume"
+              element={
+                <ProtectedRoute>
+                  <AppShell>
+                    <ResumeAnalyzerPage />
+                  </AppShell>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/interviews"
+              element={
+                <ProtectedRoute>
+                  <AppShell>
+                    <MockInterviewPage />
+                  </AppShell>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/github"
+              element={
+                <ProtectedRoute>
+                  <AppShell>
+                    <GitHubEvaluatorPage />
+                  </AppShell>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/planner"
+              element={
+                <ProtectedRoute>
+                  <AppShell>
+                    <PlannerPage />
+                  </AppShell>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/jobs"
+              element={
+                <ProtectedRoute>
+                  <AppShell>
+                    <JobMatcherPage />
+                  </AppShell>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/knowledge-graph"
+              element={
+                <ProtectedRoute>
+                  <AppShell>
+                    <KnowledgeGraphPage />
+                  </AppShell>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/achievements"
+              element={
+                <ProtectedRoute>
+                  <AppShell>
+                    <AchievementsPage />
+                  </AppShell>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/showcase"
+              element={
+                <ProtectedRoute>
+                  <AppShell>
+                    <ShowcasePage />
                   </AppShell>
                 </ProtectedRoute>
               }

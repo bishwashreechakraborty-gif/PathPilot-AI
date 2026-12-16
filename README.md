@@ -20,6 +20,10 @@ Undergraduate engineering students often struggle to connect scattered lecture P
 - **Explainable Recommendation Engine:** Topological prerequisite sorting, content-based resource matching (aligned to learning style & difficulty), study-hour estimation, and transparent reasoning.
 - **LangGraph Multi-Agent System:** Coordinator + 5 specialized agents (`Academic Tutor`, `Skill Analysis`, `Career Planning`, `Quiz Agent`, `Progress Monitoring`) with typed state, bounded retries, execution traces, and deterministic service boundaries.
 - **Dynamic Roadmap & Real-Data Analytics:** Week-by-week prerequisite roadmap with live progress tracking, interactive Recharts dashboards backed 100% by database records, and ReportLab PDF exports (`progress`, `skills`, `roadmap`).
+- **Career Readiness Intelligence & Technical Showcase:** Four-dimension readiness scoring (`40%` Skills, `25%` Aptitude, `20%` Projects/ATS, `15%` Interviews) plus an interactive showcase of architecture telemetry and ML/RAG metrics.
+- **AI Resume Analyzer & Mock Interview Studio:** PDF resume parsing with ATS job-description keyword matching alongside role-specific technical/HR mock interviews with rubric grading and persisted history.
+- **GitHub Portfolio Evaluator & Knowledge Graph:** Real GitHub REST API inspection (`httpx`, optional transient PAT header) plus a NetworkX directed graph linking careers, skills, prerequisites, resources, and repositories.
+- **Adaptive Study Planner, Smart Job Matcher & Achievements:** Personalized weekly study schedules, real job-posting skill alignment + application tracking, learning streaks, and 8 achievement badges.
 
 ---
 
@@ -67,19 +71,19 @@ PathPilot AI/
 │   │   ├── core/             # Config, JWT security, logging, rate limiter
 │   │   ├── db/               # Session, base, idempotent seed data
 │   │   ├── ml/               # Skill-gap analyzer & recommendation engine
-│   │   ├── models/           # 18 normalized SQLAlchemy ORM models
+│   │   ├── models/           # 26 normalized SQLAlchemy ORM models
 │   │   ├── rag/              # PyMuPDF, embeddings, ChromaDB, RAG pipeline
 │   │   ├── schemas/          # Pydantic request/response schemas
-│   │   └── services/         # Quiz, roadmap, dashboard, PDF report services
+│   │   └── services/         # Core & advanced domain services
 │   ├── Dockerfile
 │   ├── pyproject.toml
 │   └── requirements.txt
 ├── frontend/
 │   ├── src/
 │   │   ├── api/              # Typed REST & file-download client
-│   │   ├── components/       # AppShell, ProtectedRoute
-│   │   ├── context/          # AuthContext, ThemeContext (dark/light)
-│   │   ├── pages/            # 13 application pages
+│   │   ├── components/       # AppShell, ProtectedRoute, UI primitives
+│   │   ├── context/          # AuthContext, ThemeContext (Warm Botanical light/dark)
+│   │   ├── pages/            # 23 application pages
 │   │   └── types/            # Shared TypeScript interfaces
 │   ├── Dockerfile
 │   ├── nginx.conf
@@ -169,7 +173,7 @@ backend\.venv\Scripts\python.exe ml/evaluation/evaluate.py
 ## Known Limitations & Future Enhancements
 - **Scanned PDFs:** Image-only PDFs without embedded text require OCR preprocessing before indexing.
 - **Exploratory Clustering:** K-Means cohort clustering activates automatically once 10+ real student profiles contain assessed skill data.
-- **Future Enhancements:** GitHub/LeetCode portfolio connector, spaced-repetition flashcard reviews, and streaming SSE responses for agent workflows.
+- **Future Enhancements:** LeetCode/competitive-programming connector, spaced-repetition flashcard reviews, and streaming SSE responses for agent workflows.
 
 ---
 

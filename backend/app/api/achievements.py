@@ -1,0 +1,18 @@
+"""Gamification & Achievement System REST endpoint."""
+
+from app.core.security import get_current_user
+from app.db.session import get_db
+from app.models.user import User
+from app.services.achievement_service import sync_and_get_achievements
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+
+router = APIRouter(prefix="/achievements", tags=["Achievements & Streaks"])
+
+
+@router.get("")
+def get_achievements(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    return sync_and_get_achievements(db, current_user.id)

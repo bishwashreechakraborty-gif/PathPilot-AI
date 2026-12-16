@@ -13,16 +13,25 @@ from sqlalchemy import text
 
 import app.models  # noqa: F401
 from app.api import (
+    achievements,
     agents,
     auth,
     chat,
     dashboard,
     documents,
+    github,
+    interviews,
+    jobs,
+    knowledge_graph,
+    planner,
     profile,
     quizzes,
+    readiness,
     recommendations,
     reports,
+    resumes,
     roadmap,
+    showcase,
     skills,
 )
 from app.core.config import get_settings
@@ -126,6 +135,15 @@ def create_app() -> FastAPI:
     app.include_router(agents.router, prefix=settings.API_PREFIX)
     app.include_router(dashboard.router, prefix=settings.API_PREFIX)
     app.include_router(reports.router, prefix=settings.API_PREFIX)
+    app.include_router(readiness.router, prefix=settings.API_PREFIX)
+    app.include_router(resumes.router, prefix=settings.API_PREFIX)
+    app.include_router(interviews.router, prefix=settings.API_PREFIX)
+    app.include_router(github.router, prefix=settings.API_PREFIX)
+    app.include_router(planner.router, prefix=settings.API_PREFIX)
+    app.include_router(jobs.router, prefix=settings.API_PREFIX)
+    app.include_router(knowledge_graph.router, prefix=settings.API_PREFIX)
+    app.include_router(achievements.router, prefix=settings.API_PREFIX)
+    app.include_router(showcase.router, prefix=settings.API_PREFIX)
 
     return app
 

@@ -11,6 +11,15 @@ import { LoginPage } from '../pages/LoginPage';
 import { QuizzesPage } from '../pages/QuizzesPage';
 import { RegisterPage } from '../pages/RegisterPage';
 import { SettingsPage } from '../pages/SettingsPage';
+import { ReadinessPage } from '../pages/ReadinessPage';
+import { ResumeAnalyzerPage } from '../pages/ResumeAnalyzerPage';
+import { MockInterviewPage } from '../pages/MockInterviewPage';
+import { GitHubEvaluatorPage } from '../pages/GitHubEvaluatorPage';
+import { PlannerPage } from '../pages/PlannerPage';
+import { JobMatcherPage } from '../pages/JobMatcherPage';
+import { KnowledgeGraphPage } from '../pages/KnowledgeGraphPage';
+import { AchievementsPage } from '../pages/AchievementsPage';
+import { ShowcasePage } from '../pages/ShowcasePage';
 
 function renderWithProviders(ui: React.ReactElement) {
   return render(
@@ -29,6 +38,13 @@ describe('PathPilot AI Redesigned Frontend Suite', () => {
     localStorage.clear();
     document.documentElement.classList.remove('dark');
     vi.restoreAllMocks();
+    if (typeof globalThis.ResizeObserver === 'undefined') {
+      globalThis.ResizeObserver = class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      };
+    }
   });
 
   it('defaults to light mode when no saved theme exists and persists dark toggle', () => {
@@ -308,6 +324,248 @@ describe('PathPilot AI Redesigned Frontend Suite', () => {
     await waitFor(() => {
       expect(screen.getByText(/Score: 100%/i)).toBeInTheDocument();
       expect(screen.getByText(/Hash table lookup is O\(1\) average/i)).toBeInTheDocument();
+    });
+  });
+
+  it('renders ReadinessPage, AchievementsPage, and ShowcasePage from live API responses', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes('/readiness')) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                career_id: 'c1',
+                career_name: 'AI Engineer',
+                overall_readiness_score: 74.2,
+                readiness_band: 'Placement Ready',
+                roadmap_progress: 60,
+                dimensions: [
+                  {
+                    key: 'skills',
+                    label: 'Technical Skills',
+                    score: 78,
+                    weight: 0.4,
+                    weighted_contribution: 31.2,
+                    evaluated: true,
+                    evidence: 'Matched 6 core skills',
+                  },
+                ],
+                weaknesses: ['Complete one GitHub scan'],
+                top_skill_gaps: [],
+                formula_explanation: 'Weighted composite formula',
+              }),
+              { status: 200 }
+            )
+          );
+        }
+        if (url.includes('/achievements')) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                current_streak_days: 4,
+                longest_streak_days: 7,
+                active_days_count: 10,
+                xp_points: 450,
+                earned_count: 3,
+                total_badges: 8,
+                badges: [
+                  {
+                    slug: 'first-quiz',
+                    title: 'First Diagnostic',
+                    description: 'Completed your first diagnostic quiz.',
+                    category: 'Assessment',
+                    earned: true,
+                    earned_at: '2026-10-01T10:00:00Z',
+                  },
+                ],
+              }),
+              { status: 200 }
+            )
+          );
+        }
+        if (url.includes('/showcase')) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                platform: {
+                  name: 'PathPilot AI',
+                  version: '2.0.0',
+                  environment: 'development',
+                  llm_mode: 'deterministic_fallback',
+                  llm_model: 'gemini-2.5-flash',
+                  embedding_backend: 'offline-hash-384',
+                  embedding_dimension: 384,
+                  indexed_chunks: 24,
+                  seeded_careers: 7,
+                  seeded_skills: 21,
+                },
+                architecture_pillars: [
+                  {
+                    title: 'RAG Pipeline',
+                    layer: 'AI / Vector',
+                    components: ['PyMuPDF', 'ChromaDB'],
+                    summary: 'Grounded citations with untrusted document isolation.',
+                  },
+                ],
+                evaluation_metrics: { recall_at_3: 0.91 },
+              }),
+              { status: 200 }
+            )
+          );
+        }
+        return Promise.resolve(new Response(JSON.stringify({}), { status: 401 }));
+      })
+    );
+
+    renderWithProviders(<ReadinessPage />);
+    await waitFor(() => {
+      expect(screen.getByText(/74\.2%/i)).toBeInTheDocument();
+      expect(screen.getByText(/Placement Ready/i)).toBeInTheDocument();
+    });
+
+    renderWithProviders(<AchievementsPage />);
+    await waitFor(() => {
+      expect(screen.getByText('First Diagnostic')).toBeInTheDocument();
+      expect(screen.getByText('450')).toBeInTheDocument();
+    });
+
+    renderWithProviders(<ShowcasePage />);
+    await waitFor(() => {
+      expect(screen.getByText(/PathPilot AI Technical Showcase/i)).toBeInTheDocument();
+      expect(screen.getByText(/RAG Pipeline/i)).toBeInTheDocument();
+    });
+  });
+
+  it('renders ResumeAnalyzerPage, MockInterviewPage, GitHubEvaluatorPage, PlannerPage, JobMatcherPage, and KnowledgeGraphPage', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes('/resumes')) {
+          return Promise.resolve(new Response(JSON.stringify([]), { status: 200 }));
+        }
+        if (url.includes('/interviews')) {
+          return Promise.resolve(new Response(JSON.stringify([]), { status: 200 }));
+        }
+        if (url.includes('/github/history')) {
+          return Promise.resolve(new Response(JSON.stringify([]), { status: 200 }));
+        }
+        if (url.includes('/planner')) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify([
+                {
+                  id: 'sp-1',
+                  week_start_date: '2026-12-14',
+                  day_of_week: 1,
+                  title: 'Review FastAPI Dependency Injection',
+                  task_type: 'study',
+                  skill_id: 'fastapi',
+                  estimated_minutes: 45,
+                  reason: 'Closes backend API design gap.',
+                  resource_title: 'FastAPI Docs',
+                  resource_url: 'https://fastapi.tiangolo.com',
+                  status: 'pending',
+                  completed_at: null,
+                },
+              ]),
+              { status: 200 }
+            )
+          );
+        }
+        if (url.includes('/jobs')) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify([
+                {
+                  id: 'job-1',
+                  title: 'Backend Developer Intern',
+                  company: 'Benchmark Role',
+                  location: 'Remote',
+                  job_type: 'internship',
+                  apply_url: null,
+                  description: 'FastAPI and SQL',
+                  required_skill_slugs: ['python', 'sql'],
+                  is_reference_template: true,
+                  is_owner: false,
+                  match_score: 80.0,
+                  matched_skills: ['python'],
+                  missing_skills: ['sql'],
+                  explanation: 'Strong Python foundation; build SQL indexing depth.',
+                  application_status: null,
+                  application_notes: null,
+                  applied_at: null,
+                },
+              ]),
+              { status: 200 }
+            )
+          );
+        }
+        if (url.includes('/knowledge-graph')) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                target_career: { id: 'c1', name: 'Backend Developer' },
+                summary: {
+                  total_nodes: 12,
+                  total_edges: 18,
+                  skills_count: 6,
+                  projects_count: 1,
+                  resources_count: 4,
+                },
+                nodes: [
+                  { id: 'career:backend', label: 'Backend Developer', type: 'career', metadata: {} },
+                ],
+                edges: [],
+                graph_recommendations: [
+                  {
+                    skill_slug: 'sql',
+                    skill_name: 'SQL & Relational Databases',
+                    graph_priority_score: 88.5,
+                    unlocks_skills: ['System Design'],
+                    hops_to_target_career: 1,
+                    reason: 'Required foundation for data-intensive APIs.',
+                  },
+                ],
+              }),
+              { status: 200 }
+            )
+          );
+        }
+        return Promise.resolve(new Response(JSON.stringify({}), { status: 401 }));
+      })
+    );
+
+    renderWithProviders(<ResumeAnalyzerPage />);
+    await waitFor(() => {
+      expect(screen.getByText(/PDF Resume Parsing & ATS Matcher/i)).toBeInTheDocument();
+    });
+
+    renderWithProviders(<MockInterviewPage />);
+    await waitFor(() => {
+      expect(screen.getByText(/Start New Interview Session/i)).toBeInTheDocument();
+    });
+
+    renderWithProviders(<GitHubEvaluatorPage />);
+    await waitFor(() => {
+      expect(screen.getByText(/Live Repository Engineering Audit/i)).toBeInTheDocument();
+    });
+
+    renderWithProviders(<PlannerPage />);
+    await waitFor(() => {
+      expect(screen.getByText(/Review FastAPI Dependency Injection/i)).toBeInTheDocument();
+    });
+
+    renderWithProviders(<JobMatcherPage />);
+    await waitFor(() => {
+      expect(screen.getByText(/Backend Developer Intern/i)).toBeInTheDocument();
+    });
+
+    renderWithProviders(<KnowledgeGraphPage />);
+    await waitFor(() => {
+      expect(screen.getByText(/SQL & Relational Databases/i)).toBeInTheDocument();
     });
   });
 });

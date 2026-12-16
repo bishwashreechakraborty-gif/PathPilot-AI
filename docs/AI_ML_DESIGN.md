@@ -42,3 +42,7 @@ Evaluated against the provenance-documented synthetic benchmark [`ml/datasets/ev
 - `top1_term_groundedness`: `0.75`
 - `skill_gap_formula_exact`: `true`
 - `career_cosine_top1_accuracy`: `1.0`
+
+## 5. Knowledge Graph & Career Readiness Intelligence
+- **NetworkX Knowledge Graph (`backend/app/services/knowledge_graph_service.py`):** Builds a directed graph (`networkx.DiGraph`) connecting `career`, `skill`, `resource`, and analyzed GitHub `project` nodes via `required_for`, `prerequisite_of`, `teaches`, and `demonstrates` edges. Priority unlocks are ranked deterministically using `skill_gap * (1 + 0.25 * downstream_unlocks) / shortest_path_length`.
+- **Composite Readiness Engine (`backend/app/services/readiness_service.py`):** Evaluates 4 weighted evidence dimensions (`40%` Skills, `25%` Quiz Aptitude, `20%` Projects/GitHub & Resume ATS, `15%` Mock Interviews) with explicit evaluation flags so missing evidence is transparently flagged rather than fabricated.

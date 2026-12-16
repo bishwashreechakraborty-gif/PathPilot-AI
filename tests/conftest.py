@@ -25,6 +25,7 @@ from app.core.config import get_settings  # noqa: E402
 
 get_settings.cache_clear()
 
+from app.core.rate_limit import limiter  # noqa: E402
 from app.db.base import Base  # noqa: E402
 from app.db.seed import seed_database  # noqa: E402
 from app.db.session import SessionLocal, engine  # noqa: E402
@@ -46,6 +47,8 @@ def setup_test_db():
 
 @pytest.fixture()
 def client():
+    if hasattr(limiter, "_storage") and hasattr(limiter._storage, "reset"):
+        limiter._storage.reset()
     app = create_app()
     with TestClient(app) as c:
         yield c

@@ -289,3 +289,200 @@ export interface DashboardAnalytics {
   weekly_activity: Array<{ week: string; hours: number; activities: number }>;
   topic_status_counts: { completed: number; in_progress: number; pending: number };
 }
+
+export interface ReadinessDimension {
+  key: 'skills' | 'aptitude' | 'projects' | 'interviews';
+  label: string;
+  score: number;
+  weight: number;
+  weighted_contribution: number;
+  evaluated: boolean;
+  evidence: string;
+}
+
+export interface CareerReadinessIntelligence {
+  career_id: string | null;
+  career_name: string;
+  overall_readiness_score: number;
+  readiness_band: string;
+  roadmap_progress: number;
+  dimensions: ReadinessDimension[];
+  weaknesses: string[];
+  top_skill_gaps: SkillGapItem[];
+  formula_explanation: string;
+}
+
+export interface ResumeAnalysisItem {
+  id: string;
+  filename: string;
+  file_size_bytes: number;
+  parsed_sections: {
+    skills: string[];
+    emails: string[];
+    sections_detected: Record<string, string>;
+    word_count: number;
+    page_count: number;
+  };
+  job_description: string | null;
+  ats_score: number;
+  matched_keywords: string[];
+  missing_keywords: string[];
+  recommendations: string[];
+  created_at: string;
+}
+
+export interface InterviewTurn {
+  id: string;
+  order_index: number;
+  category: string;
+  question: string;
+  evaluation_rubric: string[];
+  student_answer: string | null;
+  score: number | null;
+  criteria_scores: Record<string, number> | null;
+  feedback: string | null;
+  improvement_suggestions: string[];
+  answered_at: string | null;
+}
+
+export interface MockInterview {
+  id: string;
+  role_title: string;
+  interview_type: 'technical' | 'hr' | 'mixed';
+  difficulty: 'beginner' | 'intermediate' | 'advanced';
+  status: 'in_progress' | 'completed';
+  overall_score: number | null;
+  created_at: string;
+  completed_at: string | null;
+  turns: InterviewTurn[];
+}
+
+export interface GitHubRepoDetail {
+  name: string;
+  html_url: string;
+  language: string;
+  stars: number;
+  description: string;
+  has_readme: boolean;
+  has_tests: boolean;
+  has_ci: boolean;
+  has_license: boolean;
+  repo_score: number;
+  updated_at: string;
+}
+
+export interface GitHubEvaluation {
+  id: string;
+  github_username: string;
+  repos_analyzed: number;
+  portfolio_score: number;
+  languages_summary: Record<string, number>;
+  repo_details: GitHubRepoDetail[];
+  strengths: string[];
+  improvements: string[];
+  created_at: string;
+}
+
+export interface StudyPlanItem {
+  id: string;
+  week_start_date: string;
+  day_of_week: number;
+  title: string;
+  task_type: string;
+  skill_id: string | null;
+  estimated_minutes: number;
+  reason: string;
+  resource_title: string | null;
+  resource_url: string | null;
+  status: 'pending' | 'completed';
+  completed_at: string | null;
+}
+
+export interface MatchedJobItem {
+  id: string;
+  title: string;
+  company: string;
+  location: string;
+  job_type: 'internship' | 'full_time' | 'part_time';
+  apply_url: string | null;
+  description: string;
+  required_skill_slugs: string[];
+  is_reference_template: boolean;
+  is_owner: boolean;
+  match_score: number;
+  matched_skills: string[];
+  missing_skills: string[];
+  explanation: string;
+  application_status: string | null;
+  application_notes: string | null;
+  applied_at: string | null;
+}
+
+export interface KnowledgeGraphResponse {
+  target_career: { id: string; name: string } | null;
+  summary: {
+    total_nodes: number;
+    total_edges: number;
+    skills_count: number;
+    projects_count: number;
+    resources_count: number;
+  };
+  nodes: Array<{
+    id: string;
+    label: string;
+    type: 'career' | 'skill' | 'project' | 'resource';
+    metadata: Record<string, unknown>;
+  }>;
+  edges: Array<{
+    source: string;
+    target: string;
+    relation: string;
+  }>;
+  graph_recommendations: Array<{
+    skill_slug: string;
+    skill_name: string;
+    graph_priority_score: number;
+    unlocks_skills: string[];
+    hops_to_target_career: number | null;
+    reason: string;
+  }>;
+}
+
+export interface AchievementsResponse {
+  current_streak_days: number;
+  longest_streak_days: number;
+  active_days_count: number;
+  xp_points: number;
+  earned_count: number;
+  total_badges: number;
+  badges: Array<{
+    slug: string;
+    title: string;
+    description: string;
+    category: string;
+    earned: boolean;
+    earned_at: string | null;
+  }>;
+}
+
+export interface ShowcaseResponse {
+  platform: {
+    name: string;
+    version: string;
+    environment: string;
+    llm_mode: string;
+    llm_model: string;
+    embedding_backend: string;
+    embedding_dimension: number;
+    indexed_chunks: number;
+    seeded_careers: number;
+    seeded_skills: number;
+  };
+  architecture_pillars: Array<{
+    title: string;
+    layer: string;
+    components: string[];
+    summary: string;
+  }>;
+  evaluation_metrics: Record<string, unknown>;
+}

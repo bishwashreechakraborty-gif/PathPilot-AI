@@ -1,5 +1,15 @@
 """Aggregate ORM model exports for Alembic and services."""
 
+from app.models.advanced import (
+    GitHubEvaluation,
+    InterviewTurn,
+    JobApplication,
+    JobOpportunity,
+    MockInterview,
+    ResumeAnalysis,
+    StudyPlanItem,
+    UserAchievement,
+)
 from app.models.career import CareerProfile, CareerSkill, LearningResource, Skill, StudentSkill
 from app.models.conversation import Conversation, Message
 from app.models.document import Document, DocumentChunk
@@ -26,4 +36,12 @@ __all__ = [
     "RoadmapTopic",
     "ProgressRecord",
     "Recommendation",
+    "ResumeAnalysis",
+    "MockInterview",
+    "InterviewTurn",
+    "GitHubEvaluation",
+    "StudyPlanItem",
+    "JobOpportunity",
+    "JobApplication",
+    "UserAchievement",
 ]

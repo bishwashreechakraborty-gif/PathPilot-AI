@@ -21,10 +21,26 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 
+import {
+  Award,
+  Briefcase,
+  CalendarDays,
+  Cpu,
+  FileCheck2,
+  FolderGit2,
+  MessageSquareCode,
+  Network,
+  ShieldCheck,
+} from 'lucide-react';
+
 const NAV_GROUPS = [
   {
     label: 'Overview',
-    items: [{ to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard }],
+    items: [
+      { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+      { to: '/readiness', label: 'Readiness Score', icon: ShieldCheck },
+      { to: '/achievements', label: 'Achievements', icon: Award },
+    ],
   },
   {
     label: 'Study & Practice',
@@ -32,6 +48,8 @@ const NAV_GROUPS = [
       { to: '/assistant', label: 'AI Assistant', icon: Bot },
       { to: '/documents', label: 'Documents', icon: FileText },
       { to: '/quizzes', label: 'Quizzes', icon: GraduationCap },
+      { to: '/planner', label: 'Study Planner', icon: CalendarDays },
+      { to: '/interviews', label: 'Mock Interviews', icon: MessageSquareCode },
     ],
   },
   {
@@ -41,12 +59,19 @@ const NAV_GROUPS = [
       { to: '/recommendations', label: 'Recommendations', icon: Lightbulb },
       { to: '/roadmap', label: 'Learning Roadmap', icon: Map },
       { to: '/careers', label: 'Career Explorer', icon: Compass },
+      { to: '/resume', label: 'Resume Analyzer', icon: FileCheck2 },
+      { to: '/github', label: 'GitHub Audit', icon: FolderGit2 },
+      { to: '/jobs', label: 'Job Matcher', icon: Briefcase },
+      { to: '/knowledge-graph', label: 'Knowledge Graph', icon: Network },
       { to: '/analytics', label: 'Analytics', icon: BarChart3 },
     ],
   },
   {
-    label: 'Account',
-    items: [{ to: '/settings', label: 'Settings', icon: Settings }],
+    label: 'Platform',
+    items: [
+      { to: '/showcase', label: 'Tech Showcase', icon: Cpu },
+      { to: '/settings', label: 'Settings', icon: Settings },
+    ],
   },
 ];
 

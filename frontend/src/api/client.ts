@@ -67,9 +67,10 @@ async function request<T>(
 
 export const api = {
   get: <T>(path: string) => request<T>(path, { method: 'GET' }),
-  post: <T>(path: string, body?: unknown) =>
+  post: <T>(path: string, body?: unknown, customHeaders?: Record<string, string>) =>
     request<T>(path, {
       method: 'POST',
+      headers: customHeaders,
       body: body instanceof FormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
     }),
   put: <T>(path: string, body?: unknown) =>
