@@ -1,15 +1,27 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Compass, Search, Sliders, Sparkles } from 'lucide-react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  Compass,
+  Moon,
+  Route as RouteIcon,
+  Search,
+  Sliders,
+  Sun,
+} from 'lucide-react';
 import { api, ApiError } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 import type { CareerProfile, SkillItem } from '../types';
 
 export function OnboardingPage() {
   const { user, refreshUser } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const { showToast } = useToast();
   const navigate = useNavigate();
+
   const [careers, setCareers] = useState<CareerProfile[]>([]);
   const [skills, setSkills] = useState<SkillItem[]>([]);
   const [selectedCareerId, setSelectedCareerId] = useState<string>('');
@@ -87,33 +99,49 @@ export function OnboardingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-navy-950 py-10 px-4">
-      <div className="max-w-4xl mx-auto space-y-6">
-        <div className="flex items-center gap-3">
-          <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-brand-purple to-brand-blue flex items-center justify-center text-white shadow-glow">
-            <Sparkles className="h-6 w-6" />
+    <div className="min-h-screen bg-canvas text-ink">
+      <header className="border-b border-line bg-surface">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="h-7 w-7 rounded-lg bg-accent text-accent-ink flex items-center justify-center">
+              <RouteIcon className="h-4 w-4" />
+            </div>
+            <span className="font-semibold text-sm">PathPilot AI · Setup</span>
           </div>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              Personalize Your PathPilot Profile
-            </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              Select your target engineering career and baseline skills to generate your initial ML gap analysis &amp; roadmap.
-            </p>
-          </div>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="pp-btn-secondary py-1.5 px-3 text-xs"
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          >
+            {theme === 'dark' ? <Sun className="h-3.5 w-3.5 text-botanical-gold" /> : <Moon className="h-3.5 w-3.5" />}
+            <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+          </button>
+        </div>
+      </header>
+
+      <div className="max-w-4xl mx-auto py-10 px-4 sm:px-6 space-y-6">
+        <div className="space-y-1.5">
+          <p className="pp-eyebrow text-accent-text">Initial Calibration</p>
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">
+            Personalize your PathPilot profile
+          </h1>
+          <p className="text-sm text-ink-muted">
+            Select your target engineering role, weekly study availability, and initial skill baseline to build your roadmap.
+          </p>
         </div>
 
         {error && (
-          <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 p-4 text-sm text-rose-500">
+          <div role="alert" className="pp-alert-error p-4">
             {error}
           </div>
         )}
 
         <form onSubmit={handleComplete} className="space-y-6">
-          <div className="glass-card p-6">
-            <div className="flex items-center gap-2 mb-4">
-              <Compass className="h-5 w-5 text-brand-purple" />
-              <h2 className="text-lg font-semibold">1. Select Target Career Goal</h2>
+          <section className="pp-card p-6 space-y-4">
+            <div className="flex items-center gap-2">
+              <Compass className="h-4 w-4 text-accent-text" />
+              <h2 className="text-base font-semibold">1. Select Target Career Goal</h2>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {careers.map((career) => {
@@ -123,52 +151,52 @@ export function OnboardingPage() {
                     type="button"
                     key={career.id}
                     onClick={() => setSelectedCareerId(career.id)}
-                    className={`text-left p-4 rounded-xl border transition ${
+                    className={`text-left p-4 rounded-lg border transition-colors ${
                       active
-                        ? 'border-brand-purple bg-brand-purple/10 ring-1 ring-brand-purple'
-                        : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+                        ? 'border-accent bg-accent-soft'
+                        : 'border-line bg-surface hover:border-line-strong hover:bg-subtle/40'
                     }`}
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="font-semibold text-sm">{career.name}</span>
-                      {active && <CheckCircle2 className="h-4 w-4 text-brand-purple" />}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-sm text-ink">{career.name}</span>
+                      {active && <CheckCircle2 className="h-4 w-4 text-accent-text shrink-0" />}
                     </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2">
+                    <p className="text-xs text-ink-muted mt-1.5 line-clamp-2 leading-relaxed">
                       {career.description}
                     </p>
                   </button>
                 );
               })}
             </div>
-          </div>
+          </section>
 
-          <div className="glass-card p-6">
-            <div className="flex items-center gap-2 mb-4">
-              <Sliders className="h-5 w-5 text-brand-blue" />
-              <h2 className="text-lg font-semibold">2. Study Preferences</h2>
+          <section className="pp-card p-6 space-y-4">
+            <div className="flex items-center gap-2">
+              <Sliders className="h-4 w-4 text-accent-text" />
+              <h2 className="text-base font-semibold">2. Study Preferences</h2>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
+                <label htmlFor="onb-hours" className="pp-label">
                   Weekly Study Hours ({weeklyHours} hrs/wk)
                 </label>
                 <input
+                  id="onb-hours"
                   type="range"
                   min={2}
                   max={45}
                   value={weeklyHours}
                   onChange={(e) => setWeeklyHours(Number(e.target.value))}
-                  className="w-full accent-brand-purple"
+                  className="w-full accent-accent mt-2"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
-                  Learning Style
-                </label>
+                <label htmlFor="onb-style" className="pp-label">Learning Style</label>
                 <select
+                  id="onb-style"
                   value={learningStyle}
                   onChange={(e) => setLearningStyle(e.target.value)}
-                  className="input-field"
+                  className="pp-input"
                 >
                   <option value="balanced">Balanced</option>
                   <option value="hands_on">Hands-On Projects</option>
@@ -177,13 +205,12 @@ export function OnboardingPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
-                  Preferred Difficulty
-                </label>
+                <label htmlFor="onb-difficulty" className="pp-label">Preferred Difficulty</label>
                 <select
+                  id="onb-difficulty"
                   value={difficulty}
                   onChange={(e) => setDifficulty(e.target.value)}
-                  className="input-field"
+                  className="pp-input"
                 >
                   <option value="beginner">Beginner</option>
                   <option value="intermediate">Intermediate</option>
@@ -191,31 +218,35 @@ export function OnboardingPage() {
                 </select>
               </div>
             </div>
-          </div>
+          </section>
 
-          <div className="glass-card p-6 space-y-4">
+          <section className="pp-card p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-lg font-semibold">3. Technical Self-Assessment ({skills.length} Skills)</h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Rate your comfort level (0–100). Diagnostic quizzes refine these scores objectively.
+                <h2 className="text-base font-semibold">
+                  3. Technical Self-Assessment ({skills.length} Skills)
+                </h2>
+                <p className="text-xs text-ink-muted">
+                  Rate your baseline comfort (0–100). Diagnostic quizzes calibrate these objectively.
                 </p>
               </div>
               <div className="flex items-center gap-2">
                 <div className="relative">
-                  <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-2.5" />
+                  <Search className="h-3.5 w-3.5 text-ink-faint absolute left-3 top-2.5" />
                   <input
                     type="text"
+                    aria-label="Filter onboarding skills"
                     value={skillSearch}
                     onChange={(e) => setSkillSearch(e.target.value)}
                     placeholder="Filter skills..."
-                    className="input-field pl-8 py-1.5 text-xs w-40"
+                    className="pp-input pl-8 py-1.5 text-xs w-40"
                   />
                 </div>
                 <select
+                  aria-label="Filter onboarding skills by category"
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="input-field py-1.5 text-xs w-36"
+                  className="pp-input py-1.5 text-xs w-36"
                 >
                   {categories.map((cat) => (
                     <option key={cat} value={cat}>{cat}</option>
@@ -226,13 +257,14 @@ export function OnboardingPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-96 overflow-y-auto pr-1">
               {filteredSkills.map((skill) => (
-                <div key={skill.id} className="p-3 rounded-xl bg-slate-100/70 dark:bg-navy-800/60">
+                <div key={skill.id} className="p-3 rounded-lg bg-subtle/60 border border-line">
                   <div className="flex justify-between text-xs font-medium mb-1.5">
-                    <span>{skill.name}</span>
-                    <span className="text-brand-purple dark:text-blue-400">{ratings[skill.id] ?? 40}%</span>
+                    <span className="text-ink">{skill.name}</span>
+                    <span className="font-mono text-accent-text tabular-nums">{ratings[skill.id] ?? 40}%</span>
                   </div>
                   <input
                     type="range"
+                    aria-label={`Rate ${skill.name}`}
                     min={0}
                     max={100}
                     step={5}
@@ -240,15 +272,15 @@ export function OnboardingPage() {
                     onChange={(e) =>
                       setRatings((prev) => ({ ...prev, [skill.id]: Number(e.target.value) }))
                     }
-                    className="w-full accent-brand-blue"
+                    className="w-full accent-accent"
                   />
                 </div>
               ))}
             </div>
-          </div>
+          </section>
 
-          <div className="flex justify-end gap-3">
-            <button type="submit" disabled={saving} className="btn-primary px-6 py-3">
+          <div className="flex justify-end">
+            <button type="submit" disabled={saving} className="pp-btn-primary px-6 py-2.5">
               {saving ? 'Generating Roadmap...' : 'Launch Dashboard & Roadmap'}
               <ArrowRight className="h-4 w-4" />
             </button>

@@ -24,27 +24,54 @@ function renderWithProviders(ui: React.ReactElement) {
   );
 }
 
-describe('PathPilot AI Frontend Component Suite', () => {
+describe('PathPilot AI Redesigned Frontend Suite', () => {
   beforeEach(() => {
     localStorage.clear();
+    document.documentElement.classList.remove('dark');
     vi.restoreAllMocks();
   });
 
-  it('renders LandingPage with core capability cards and CTA', () => {
+  it('defaults to light mode when no saved theme exists and persists dark toggle', () => {
     vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(JSON.stringify({}), { status: 401 }))));
     renderWithProviders(<LandingPage />);
 
-    expect(screen.getByText(/PathPilot AI/i)).toBeInTheDocument();
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(localStorage.getItem('pathpilot_theme')).toBe('light');
+
+    const toggle = screen.getByRole('button', { name: /Switch to dark mode/i });
+    fireEvent.click(toggle);
+
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(localStorage.getItem('pathpilot_theme')).toBe('dark');
+  });
+
+  it('restores saved dark theme preference on reload', () => {
+    localStorage.setItem('pathpilot_theme', 'dark');
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(JSON.stringify({}), { status: 401 }))));
+    renderWithProviders(<LandingPage />);
+
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+  });
+
+  it('renders LandingPage with editorial hero and capability cards', () => {
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(JSON.stringify({}), { status: 401 }))));
+    renderWithProviders(<LandingPage />);
+
+    expect(screen.getByText('PathPilot AI')).toBeInTheDocument();
     expect(screen.getByText(/AI Document Intelligence/i)).toBeInTheDocument();
     expect(screen.getByText(/ML Skill-Gap Analyzer/i)).toBeInTheDocument();
     expect(screen.getByText(/Start Your Career Assessment/i)).toBeInTheDocument();
   });
 
-  it('renders LoginPage and RegisterPage inputs', () => {
+  it('supports password visibility toggle on LoginPage and RegisterPage', () => {
     vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(JSON.stringify({}), { status: 401 }))));
     renderWithProviders(<LoginPage />);
-    expect(screen.getByText(/Welcome back/i)).toBeInTheDocument();
-    expect(screen.getByPlaceholderText(/student@university.edu/i)).toBeInTheDocument();
+
+    const pwInput = screen.getByLabelText('Password') as HTMLInputElement;
+    expect(pwInput.type).toBe('password');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(pwInput.type).toBe('text');
 
     renderWithProviders(<RegisterPage />);
     expect(screen.getByText(/Create Student Account/i)).toBeInTheDocument();
@@ -89,6 +116,12 @@ describe('PathPilot AI Frontend Component Suite', () => {
         const url = String(input);
         if (url.includes('/dashboard/summary')) {
           return Promise.resolve(new Response(JSON.stringify(mockSummary), { status: 200 }));
+        }
+        if (url.includes('/quizzes/history')) {
+          return Promise.resolve(new Response(JSON.stringify([]), { status: 200 }));
+        }
+        if (url.includes('/skills/gaps')) {
+          return Promise.resolve(new Response(JSON.stringify({ career_matches: [] }), { status: 200 }));
         }
         return Promise.resolve(new Response(JSON.stringify({}), { status: 401 }));
       })
@@ -157,7 +190,7 @@ describe('PathPilot AI Frontend Component Suite', () => {
     expect(screen.getByText('Delete Document?')).toBeInTheDocument();
   });
 
-  it('filters skills by search query on SettingsPage', async () => {
+  it('filters skills and switches theme on SettingsPage', async () => {
     const skills = Array.from({ length: 21 }, (_, idx) => ({
       id: `sk-${idx}`,
       slug: `skill-${idx}`,
@@ -196,6 +229,9 @@ describe('PathPilot AI Frontend Component Suite', () => {
     fireEvent.change(screen.getByLabelText('Search skills'), { target: { value: 'Threat' } });
     expect(screen.getByText('Threat Analysis & Incident Response')).toBeInTheDocument();
     expect(screen.queryByText('Technical Skill 1')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('radio', { name: /Dark Mode/i }));
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
   });
 
   it('generates and submits a quiz on QuizzesPage', async () => {
@@ -266,7 +302,7 @@ describe('PathPilot AI Frontend Component Suite', () => {
       expect(screen.getByText(/What is dict lookup average complexity/i)).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /A\. O\(1\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /A\./i }));
     fireEvent.click(screen.getByRole('button', { name: /Submit Assessment/i }));
 
     await waitFor(() => {

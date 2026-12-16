@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Eye, FileText, Layers, Trash2, Upload, X } from 'lucide-react';
 import { api, ApiError } from '../api/client';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { Badge, EmptyState, PageHeader, PageSkeleton } from '../components/ui';
 import { useToast } from '../context/ToastContext';
 import type { DocumentDetail, DocumentItem } from '../types';
 
@@ -92,18 +93,17 @@ export function DocumentsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Document Intelligence Library</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Upload lecture notes, textbooks, or study guides (PDF up to 15 MB). Inspect extracted chunks or scope RAG Q&amp;A privately.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Study & Practice"
+        title="Document Intelligence Library"
+        description="Upload lecture notes, textbooks, or study guides (PDF up to 15 MB). Chunks are extracted, embedded, and strictly isolated to your student account."
+      />
 
-      <form onSubmit={handleUpload} className="glass-card p-6 space-y-4">
+      <form onSubmit={handleUpload} className="pp-card p-6 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
           <div>
-            <label htmlFor="subject-tag-input" className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
-              Subject / Course Tag
+            <label htmlFor="subject-tag-input" className="pp-label">
+              Subject / Course Tag (Optional)
             </label>
             <input
               id="subject-tag-input"
@@ -111,89 +111,87 @@ export function DocumentsPage() {
               value={subjectTag}
               onChange={(e) => setSubjectTag(e.target.value)}
               placeholder="e.g. Operating Systems, ML"
-              className="input-field"
+              className="pp-input"
             />
           </div>
           <div>
-            <label htmlFor="pdf-file-input" className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">
-              Select PDF File
+            <label htmlFor="pdf-file-input" className="pp-label">
+              Select PDF Document
             </label>
             <input
               id="pdf-file-input"
               type="file"
               accept="application/pdf,.pdf"
               onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-              className="block w-full text-xs text-slate-500 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-purple/15 file:text-brand-purple hover:file:bg-brand-purple/25"
+              className="block w-full text-xs text-ink-muted file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border file:border-line file:text-xs file:font-medium file:bg-subtle file:text-ink hover:file:bg-subtle/80"
             />
           </div>
-          <button type="submit" disabled={!selectedFile || uploading} className="btn-primary h-[42px]">
+          <button type="submit" disabled={!selectedFile || uploading} className="pp-btn-primary h-[38px]">
             <Upload className="h-4 w-4" />
             {uploading ? 'Extracting & Embedding...' : 'Upload & Index PDF'}
           </button>
         </div>
 
         {error && (
-          <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 p-3 text-xs text-rose-500">
+          <div role="alert" className="pp-alert-error">
             {error}
           </div>
         )}
       </form>
 
-      <div className="glass-card overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <h2 className="font-semibold text-base">Indexed Documents ({documents.length})</h2>
-        </div>
+      {loading ? (
+        <PageSkeleton rows={3} />
+      ) : documents.length === 0 ? (
+        <EmptyState
+          icon={FileText}
+          title="No study documents indexed yet"
+          description="Upload a PDF lecture deck or textbook chapter above to enable cited RAG tutoring and document-grounded quizzes."
+        />
+      ) : (
+        <section className="pp-card overflow-hidden">
+          <div className="px-6 py-4 border-b border-line flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-ink">
+              Indexed Documents ({documents.length})
+            </h2>
+          </div>
 
-        {loading ? (
-          <div className="p-6 space-y-3 animate-pulse">
-            {[...Array(2)].map((_, i) => (
-              <div key={i} className="h-16 rounded-xl bg-slate-200/50 dark:bg-navy-800/50" />
-            ))}
-          </div>
-        ) : documents.length === 0 ? (
-          <div className="p-10 text-center text-sm text-slate-500 dark:text-slate-400">
-            No PDFs uploaded yet. Upload your first set of academic notes above!
-          </div>
-        ) : (
-          <div className="divide-y divide-slate-200 dark:divide-slate-800">
+          <div className="divide-y divide-line">
             {documents.map((doc) => (
               <div
                 key={doc.id}
-                className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/70 dark:hover:bg-navy-800/40 transition"
+                className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-subtle/40 transition-colors"
               >
-                <div className="flex items-start gap-3">
-                  <div className="h-10 w-10 rounded-xl bg-brand-blue/15 text-brand-blue flex items-center justify-center shrink-0">
-                    <FileText className="h-5 w-5" />
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="h-9 w-9 rounded-lg bg-subtle border border-line text-accent-text flex items-center justify-center shrink-0">
+                    <FileText className="h-4 w-4" />
                   </div>
-                  <div>
-                    <p className="font-semibold text-sm">{doc.filename}</p>
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400 mt-1">
-                      <span>{doc.page_count} pages</span>
-                      <span className="flex items-center gap-1">
+                  <div className="min-w-0">
+                    <p className="font-medium text-sm text-ink truncate">{doc.filename}</p>
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-ink-muted mt-1">
+                      <span className="tabular-nums">{doc.page_count} pages</span>
+                      <span className="inline-flex items-center gap-1 tabular-nums">
                         <Layers className="h-3.5 w-3.5" /> {doc.chunk_count} chunks
                       </span>
-                      <span>{(doc.file_size_bytes / 1024).toFixed(1)} KB</span>
-                      {doc.subject_tag && (
-                        <span className="px-2 py-0.5 rounded-full bg-brand-purple/10 text-brand-purple dark:text-purple-300">
-                          {doc.subject_tag}
-                        </span>
-                      )}
+                      <span className="tabular-nums">{(doc.file_size_bytes / 1024).toFixed(1)} KB</span>
+                      {doc.subject_tag && <Badge tone="accent">{doc.subject_tag}</Badge>}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 self-start sm:self-center">
+                <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
                   <button
+                    type="button"
                     onClick={() => void handleOpenPreview(doc.id)}
                     disabled={loadingPreview}
-                    className="btn-secondary text-xs"
+                    className="pp-btn-secondary text-xs py-1.5 px-3"
                   >
                     <Eye className="h-3.5 w-3.5" />
                     Preview Chunks
                   </button>
                   <button
+                    type="button"
                     onClick={() => setDeleteTarget(doc)}
-                    className="btn-secondary text-xs text-rose-500 hover:bg-rose-500/10"
+                    className="pp-btn-secondary text-xs py-1.5 px-3 text-status-danger hover:bg-status-danger-bg"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Delete
@@ -202,29 +200,30 @@ export function DocumentsPage() {
               </div>
             ))}
           </div>
-        )}
-      </div>
+        </section>
+      )}
 
       {/* Extracted Chunks Preview Modal */}
       {previewDoc && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Document Chunks Preview"
         >
-          <div className="glass-card max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
-            <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div className="pp-card max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-elevated pp-fade-in">
+            <div className="px-6 py-4 border-b border-line flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold">{previewDoc.filename}</h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {previewDoc.page_count} pages • {previewDoc.chunks.length} extracted chunks
+                <h2 className="text-base font-semibold text-ink">{previewDoc.filename}</h2>
+                <p className="text-xs text-ink-muted">
+                  {previewDoc.page_count} pages · {previewDoc.chunks.length} extracted chunks
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => setPreviewDoc(null)}
                 aria-label="Close preview"
-                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800"
+                className="p-1.5 rounded-lg text-ink-muted hover:bg-subtle hover:text-ink"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -233,13 +232,13 @@ export function DocumentsPage() {
               {previewDoc.chunks.map((chunk) => (
                 <div
                   key={chunk.id}
-                  className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-navy-800/40"
+                  className="p-4 rounded-lg border border-line bg-subtle/40"
                 >
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-brand-purple dark:text-blue-400 mb-1.5">
-                    <span>Chunk #{chunk.chunk_index + 1} • Page {chunk.page_number}</span>
+                  <div className="flex items-center justify-between text-[11px] font-mono font-medium text-accent-text mb-1.5">
+                    <span>Chunk #{chunk.chunk_index + 1} · Page {chunk.page_number}</span>
                     <span>~{chunk.token_estimate} tokens</span>
                   </div>
-                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">
+                  <p className="text-xs text-ink-muted leading-relaxed whitespace-pre-wrap">
                     {chunk.content_preview}
                   </p>
                 </div>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Award, CheckCircle2, Clock, GraduationCap, Play, Sparkles, XCircle } from 'lucide-react';
+import { Award, CheckCircle2, Clock, GraduationCap, Play, XCircle } from 'lucide-react';
 import { api, ApiError } from '../api/client';
+import { Badge, EmptyState, PageHeader } from '../components/ui';
 import { useToast } from '../context/ToastContext';
 import type {
   DocumentItem,
@@ -85,7 +86,10 @@ export function QuizzesPage() {
       });
       setResult(res);
       setActiveQuiz(null);
-      showToast(`Quiz graded: ${res.score_percentage}% (${res.correct_count}/${res.total_questions}).`, 'success');
+      showToast(
+        `Quiz graded: ${res.score_percentage}% (${res.correct_count}/${res.total_questions}).`,
+        'success'
+      );
       await loadData();
     } catch (err) {
       const msg = err instanceof ApiError ? err.detail : 'Quiz submission failed';
@@ -98,35 +102,29 @@ export function QuizzesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Adaptive Quizzes &amp; Diagnostics</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Generate validated MCQs from your uploaded PDFs or target skills. Results automatically calibrate your ML skill-gap profile.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Study & Practice"
+        title="Adaptive Quizzes & Diagnostics"
+        description="Generate validated MCQs from your uploaded PDFs or target skills. Graded attempts automatically calibrate your proficiency and refresh recommendations."
+      />
 
-      {/* Generator Form */}
       {!activeQuiz && (
-        <form onSubmit={handleGenerate} className="glass-card p-6 space-y-4">
+        <form onSubmit={handleGenerate} className="pp-card p-6 space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
             <div className="lg:col-span-2">
-              <label htmlFor="quiz-topic" className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
-                Topic
-              </label>
+              <label htmlFor="quiz-topic" className="pp-label">Topic</label>
               <input
                 id="quiz-topic"
                 type="text"
                 required
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
-                className="input-field"
+                className="pp-input"
               />
             </div>
 
             <div>
-              <label htmlFor="quiz-skill" className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
-                Link to Skill (Optional)
-              </label>
+              <label htmlFor="quiz-skill" className="pp-label">Link to Skill (Optional)</label>
               <select
                 id="quiz-skill"
                 value={skillId}
@@ -136,7 +134,7 @@ export function QuizzesPage() {
                   const found = skills.find((s) => s.id === id);
                   if (found) setTopic(found.name);
                 }}
-                className="input-field"
+                className="pp-input"
               >
                 <option value="">Auto-detect from topic</option>
                 {skills.map((s) => (
@@ -146,14 +144,12 @@ export function QuizzesPage() {
             </div>
 
             <div>
-              <label htmlFor="quiz-doc" className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
-                Source PDF (Optional)
-              </label>
+              <label htmlFor="quiz-doc" className="pp-label">Source PDF (Optional)</label>
               <select
                 id="quiz-doc"
                 value={documentId}
                 onChange={(e) => setDocumentId(e.target.value)}
-                className="input-field"
+                className="pp-input"
               >
                 <option value="">General CSE Knowledge</option>
                 {documents.map((d) => (
@@ -163,15 +159,13 @@ export function QuizzesPage() {
             </div>
 
             <div>
-              <label htmlFor="quiz-diff" className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
-                Difficulty &amp; Count
-              </label>
+              <label htmlFor="quiz-diff" className="pp-label">Difficulty &amp; Count</label>
               <div className="flex gap-2">
                 <select
                   id="quiz-diff"
                   value={difficulty}
                   onChange={(e) => setDifficulty(e.target.value as typeof difficulty)}
-                  className="input-field"
+                  className="pp-input"
                 >
                   <option value="beginner">Beginner</option>
                   <option value="intermediate">Intermediate</option>
@@ -184,14 +178,14 @@ export function QuizzesPage() {
                   max={15}
                   value={numQuestions}
                   onChange={(e) => setNumQuestions(Number(e.target.value))}
-                  className="input-field w-20"
+                  className="pp-input w-20"
                 />
               </div>
             </div>
           </div>
 
           <div className="flex justify-end">
-            <button type="submit" disabled={loading} className="btn-primary">
+            <button type="submit" disabled={loading} className="pp-btn-primary">
               <Play className="h-4 w-4" />
               {loading ? 'Generating Quiz...' : 'Generate Quiz'}
             </button>
@@ -200,39 +194,38 @@ export function QuizzesPage() {
       )}
 
       {error && (
-        <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 p-3 text-xs text-rose-500">
+        <div role="alert" className="pp-alert-error">
           {error}
         </div>
       )}
 
       {/* Active Quiz Taker */}
       {activeQuiz && (
-        <div className="glass-card p-6 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold">{activeQuiz.title}</h2>
+        <section className="pp-card p-6 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-lg font-semibold text-ink">{activeQuiz.title}</h2>
                 {activeQuiz.generation_mode && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-brand-purple/15 text-brand-purple dark:text-purple-300">
-                    <Sparkles className="h-3 w-3" />
+                  <Badge tone={activeQuiz.generation_mode === 'gemini_live' ? 'success' : 'neutral'}>
                     {activeQuiz.generation_mode === 'gemini_live' ? 'Gemini Live' : 'Local Fallback'}
-                  </span>
+                  </Badge>
                 )}
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {activeQuiz.question_count} Questions • {Object.keys(answers).length} answered
+              <p className="text-xs text-ink-muted tabular-nums">
+                {Object.keys(answers).length} of {activeQuiz.question_count} questions answered
               </p>
             </div>
-            <button onClick={() => setActiveQuiz(null)} className="btn-secondary text-xs">
+            <button type="button" onClick={() => setActiveQuiz(null)} className="pp-btn-secondary text-xs">
               Cancel
             </button>
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-5">
             {activeQuiz.questions.map((q, idx) => (
-              <div key={q.id} className="p-4 rounded-xl bg-slate-50 dark:bg-navy-800/50 border border-slate-200 dark:border-slate-800">
-                <p className="font-medium text-sm mb-3">
-                  <span className="text-brand-purple font-bold mr-2">Q{idx + 1}.</span>
+              <div key={q.id} className="p-4 rounded-lg bg-subtle/40 border border-line space-y-3">
+                <p className="font-medium text-sm text-ink">
+                  <span className="font-mono text-accent-text mr-2">Q{idx + 1}.</span>
                   {q.prompt}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -243,13 +236,14 @@ export function QuizzesPage() {
                         type="button"
                         key={optIdx}
                         onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: optIdx }))}
-                        className={`text-left px-3.5 py-2.5 rounded-xl border text-xs transition ${
+                        className={`text-left px-3.5 py-2.5 rounded-lg border text-xs transition-colors ${
                           selected
-                            ? 'border-brand-purple bg-brand-purple/15 text-brand-purple dark:text-blue-300 font-semibold'
-                            : 'border-slate-200 dark:border-slate-700 hover:border-slate-400'
+                            ? 'border-accent bg-accent-soft text-accent-text font-semibold'
+                            : 'border-line bg-surface text-ink hover:border-line-strong'
                         }`}
                       >
-                        {String.fromCharCode(65 + optIdx)}. {opt}
+                        <span className="font-mono mr-1.5">{String.fromCharCode(65 + optIdx)}.</span>
+                        {opt}
                       </button>
                     );
                   })}
@@ -258,49 +252,48 @@ export function QuizzesPage() {
             ))}
           </div>
 
-          <div className="flex justify-end">
-            <button onClick={() => void handleSubmitQuiz()} disabled={loading} className="btn-primary px-6">
+          <div className="flex justify-end pt-2">
+            <button onClick={() => void handleSubmitQuiz()} disabled={loading} className="pp-btn-primary px-6">
               <CheckCircle2 className="h-4 w-4" />
               {loading ? 'Evaluating...' : 'Submit Assessment'}
             </button>
           </div>
-        </div>
+        </section>
       )}
 
       {/* Results & Explanations */}
       {result && (
-        <div className="glass-card p-6 space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
-            <div className="flex items-center gap-3">
-              <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-brand-purple to-brand-blue text-white flex items-center justify-center">
-                <Award className="h-6 w-6" />
+        <section className="pp-card p-6 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-4">
+            <div className="flex items-start gap-3.5">
+              <div className="h-11 w-11 rounded-lg bg-accent-soft border border-accent/20 text-accent-text flex items-center justify-center shrink-0">
+                <Award className="h-5 w-5" />
               </div>
-              <div>
-                <h2 className="text-xl font-bold">Score: {result.score_percentage}%</h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {result.correct_count} of {result.total_questions} correct • Skill proficiency &amp; recommendations updated
+              <div className="space-y-1">
+                <h2 className="text-xl font-semibold text-ink tabular-nums">
+                  Score: {result.score_percentage}%
+                </h2>
+                <p className="text-xs text-ink-muted">
+                  {result.correct_count} of {result.total_questions} correct · Skill proficiency &amp; recommendations updated
                 </p>
                 {result.topic_feedback && (
-                  <p className="text-xs font-medium text-brand-purple dark:text-blue-400 mt-1">
-                    {result.topic_feedback}
-                  </p>
+                  <p className="text-xs font-medium text-accent-text">{result.topic_feedback}</p>
                 )}
               </div>
             </div>
           </div>
 
-          {/* Topic Breakdown */}
           {Object.keys(result.topic_breakdown).length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {Object.entries(result.topic_breakdown).map(([tag, stats]) => (
-                <div key={tag} className="p-3 rounded-xl bg-slate-100/70 dark:bg-navy-800/60 text-xs">
-                  <div className="flex justify-between font-medium mb-1">
-                    <span className="truncate pr-2">{tag}</span>
-                    <span>{stats.accuracy}%</span>
+                <div key={tag} className="p-3 rounded-lg bg-subtle/50 border border-line text-xs">
+                  <div className="flex justify-between font-medium mb-1.5">
+                    <span className="truncate pr-2 text-ink">{tag}</span>
+                    <span className="font-mono tabular-nums text-accent-text">{stats.accuracy}%</span>
                   </div>
-                  <div className="h-1.5 rounded-full bg-slate-200 dark:bg-navy-900 overflow-hidden">
+                  <div className="h-1.5 rounded-full bg-subtle overflow-hidden">
                     <div
-                      className="h-full bg-brand-purple rounded-full"
+                      className="h-full bg-accent rounded-full"
                       style={{ width: `${stats.accuracy}%` }}
                     />
                   </div>
@@ -313,66 +306,73 @@ export function QuizzesPage() {
             {result.review.map((r, i) => (
               <div
                 key={r.question_id}
-                className={`p-4 rounded-xl border ${
+                className={`p-4 rounded-lg border ${
                   r.is_correct
-                    ? 'border-emerald-500/30 bg-emerald-500/5'
-                    : 'border-rose-500/30 bg-rose-500/5'
+                    ? 'border-status-success-border bg-status-success-bg'
+                    : 'border-status-danger-border bg-status-danger-bg'
                 }`}
               >
-                <div className="flex items-start gap-2">
+                <div className="flex items-start gap-2.5">
                   {r.is_correct ? (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-500 mt-0.5 shrink-0" />
+                    <CheckCircle2 className="h-4 w-4 text-status-success mt-0.5 shrink-0" />
                   ) : (
-                    <XCircle className="h-4 w-4 text-rose-500 mt-0.5 shrink-0" />
+                    <XCircle className="h-4 w-4 text-status-danger mt-0.5 shrink-0" />
                   )}
                   <div className="text-xs space-y-1">
-                    <p className="font-semibold text-sm">Q{i + 1}. {r.prompt}</p>
-                    <p className="text-slate-600 dark:text-slate-300">
-                      Correct Answer: <strong>{r.options[r.correct_index]}</strong>
+                    <p className="font-semibold text-sm text-ink">
+                      Q{i + 1}. {r.prompt}
                     </p>
-                    <p className="text-slate-500 dark:text-slate-400">{r.explanation}</p>
+                    <p className="text-ink-muted">
+                      Correct Answer: <strong className="text-ink">{r.options[r.correct_index]}</strong>
+                    </p>
+                    <p className="text-ink-muted leading-relaxed">{r.explanation}</p>
                   </div>
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
       {/* Attempt History */}
-      <div className="glass-card p-6">
-        <h2 className="font-semibold text-base mb-4 flex items-center gap-2">
-          <Clock className="h-4 w-4 text-brand-purple" />
+      <section className="pp-card p-6 space-y-4">
+        <h2 className="text-base font-semibold text-ink flex items-center gap-2">
+          <Clock className="h-4 w-4 text-accent-text" />
           Previous Assessment Attempts ({history.length})
         </h2>
         {history.length === 0 ? (
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            No completed quizzes yet. Generate your first diagnostic quiz above!
-          </p>
+          <EmptyState
+            icon={GraduationCap}
+            title="No completed quizzes yet"
+            description="Generate a diagnostic quiz above to measure your topic accuracy and calibrate your skill profile."
+          />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="divide-y divide-line">
             {history.map((h) => (
               <div
                 key={h.attempt_id}
-                className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between"
+                className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-4"
               >
-                <div>
-                  <div className="flex items-center gap-2">
-                    <GraduationCap className="h-4 w-4 text-brand-blue" />
-                    <span className="font-semibold text-sm">{h.quiz_title}</span>
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="h-8 w-8 rounded-lg bg-subtle border border-line text-accent-text flex items-center justify-center shrink-0">
+                    <GraduationCap className="h-4 w-4" />
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    {h.correct_count}/{h.total_questions} correct • {new Date(h.submitted_at).toLocaleDateString()}
-                  </p>
+                  <div className="min-w-0">
+                    <p className="font-medium text-sm text-ink truncate">{h.quiz_title}</p>
+                    <p className="text-xs text-ink-faint">
+                      {h.correct_count}/{h.total_questions} correct ·{' '}
+                      {new Date(h.submitted_at).toLocaleDateString()}
+                    </p>
+                  </div>
                 </div>
-                <span className="text-base font-bold text-brand-purple dark:text-blue-400">
+                <span className="font-mono text-sm font-semibold text-accent-text tabular-nums shrink-0">
                   {h.score_percentage}%
                 </span>
               </div>
             ))}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

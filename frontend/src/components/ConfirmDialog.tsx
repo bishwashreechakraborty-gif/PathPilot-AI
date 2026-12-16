@@ -21,33 +21,33 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
     >
-      <div className="glass-card max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div className="pp-card max-w-md w-full p-6 space-y-4 shadow-elevated pp-fade-in">
         <div className="flex items-start gap-3">
-          <div className="h-10 w-10 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0">
-            <AlertTriangle className="h-5 w-5" />
+          <div className="h-9 w-9 rounded-lg bg-status-danger-bg border border-status-danger-border text-status-danger flex items-center justify-center shrink-0">
+            <AlertTriangle className="h-4 w-4" />
           </div>
           <div>
-            <h2 id="confirm-dialog-title" className="text-base font-bold">
+            <h2 id="confirm-dialog-title" className="text-base font-semibold text-ink">
               {title}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+            <p className="text-xs text-ink-muted mt-1 leading-relaxed">
               {message}
             </p>
           </div>
         </div>
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" onClick={onCancel} className="btn-secondary text-xs">
+          <button type="button" onClick={onCancel} className="pp-btn-secondary text-xs">
             Cancel
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="inline-flex items-center justify-center rounded-xl bg-rose-600 hover:bg-rose-700 px-4 py-2 text-xs font-semibold text-white transition"
+            className="inline-flex items-center justify-center rounded-lg bg-[#B45F56] hover:bg-[#9C4E46] px-4 py-2 text-xs font-medium text-white transition"
           >
             {confirmLabel}
           </button>

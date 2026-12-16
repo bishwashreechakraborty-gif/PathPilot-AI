@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Circle, Clock, Download, ExternalLink, Map, RefreshCw } from 'lucide-react';
+import { CheckCircle2, Circle, Clock, Download, ExternalLink, RefreshCw } from 'lucide-react';
 import { api, ApiError } from '../api/client';
+import { Badge, PageHeader, PageSkeleton } from '../components/ui';
 import { useToast } from '../context/ToastContext';
 import type { LearningRoadmap, RoadmapTopic } from '../types';
 
@@ -51,8 +52,14 @@ export function RoadmapPage() {
     }
   };
 
-  if (loading) return <div className="glass-card p-8 animate-pulse">Loading your learning roadmap...</div>;
-  if (!roadmap) return <div className="glass-card p-6 text-rose-500">{error || 'Roadmap unavailable'}</div>;
+  if (loading) return <PageSkeleton rows={4} />;
+  if (!roadmap) {
+    return (
+      <div className="pp-card p-6 border-status-danger-border text-sm text-status-danger">
+        {error || 'Roadmap unavailable'}
+      </div>
+    );
+  }
 
   const groupedByWeek = roadmap.topics.reduce<Record<number, RoadmapTopic[]>>((acc, topic) => {
     acc[topic.week_number] = acc[topic.week_number] || [];
@@ -62,92 +69,100 @@ export function RoadmapPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Map className="h-6 w-6 text-brand-purple" />
-            {roadmap.title}
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            {roadmap.target_weeks}-week prerequisite-ordered plan • Progress:{' '}
-            <strong className="text-brand-purple dark:text-blue-400">{roadmap.progress_percentage}%</strong>
-          </p>
-        </div>
+      <PageHeader
+        eyebrow="Career & Readiness"
+        title={roadmap.title}
+        description={`${roadmap.target_weeks}-week prerequisite-ordered study plan · ${roadmap.progress_percentage}% complete`}
+        actions={
+          <>
+            <label className="inline-flex items-center gap-2 pp-card px-3 py-1.5 text-xs">
+              <span className="text-ink-muted">Hrs/Wk:</span>
+              <input
+                type="number"
+                aria-label="Weekly study hours"
+                min={2}
+                max={60}
+                value={weeklyHours}
+                onChange={(e) => setWeeklyHours(Number(e.target.value))}
+                className="w-12 bg-transparent font-mono font-semibold text-ink focus:outline-none tabular-nums"
+              />
+            </label>
+            <button onClick={() => void handleRegenerate()} disabled={regenerating} className="pp-btn-secondary text-xs">
+              <RefreshCw className={`h-3.5 w-3.5 ${regenerating ? 'animate-spin' : ''}`} />
+              Rebuild Plan
+            </button>
+            <button
+              onClick={() => api.downloadBlob('/reports/roadmap', 'pathpilot_roadmap_report.pdf')}
+              className="pp-btn-primary text-xs"
+            >
+              <Download className="h-3.5 w-3.5" />
+              PDF Roadmap
+            </button>
+          </>
+        }
+      />
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-2 glass-card px-3 py-1.5">
-            <span className="text-xs text-slate-500">Hrs/Wk:</span>
-            <input
-              type="number"
-              min={2}
-              max={60}
-              value={weeklyHours}
-              onChange={(e) => setWeeklyHours(Number(e.target.value))}
-              className="w-14 bg-transparent text-xs font-semibold focus:outline-none"
-            />
-          </div>
-          <button onClick={() => void handleRegenerate()} disabled={regenerating} className="btn-secondary text-xs">
-            <RefreshCw className={`h-3.5 w-3.5 ${regenerating ? 'animate-spin' : ''}`} />
-            Rebuild Plan
-          </button>
-          <button
-            onClick={() => api.downloadBlob('/reports/roadmap', 'pathpilot_roadmap_report.pdf')}
-            className="btn-primary text-xs"
-          >
-            <Download className="h-3.5 w-3.5" />
-            PDF Roadmap
-          </button>
+      {/* Overall Completion Bar */}
+      <section className="pp-card p-5 space-y-2">
+        <div className="flex items-center justify-between text-xs">
+          <span className="font-medium text-ink">Overall Roadmap Completion</span>
+          <span className="font-mono font-semibold text-accent-text tabular-nums">
+            {roadmap.progress_percentage}%
+          </span>
         </div>
-      </div>
-
-      {/* Overall Progress Bar */}
-      <div className="glass-card p-4">
-        <div className="h-3 rounded-full bg-slate-200 dark:bg-navy-800 overflow-hidden">
+        <div className="h-2.5 rounded-full bg-subtle overflow-hidden">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-brand-purple via-brand-blue to-brand-cyan transition-all duration-300"
+            className="h-full rounded-full bg-accent transition-all duration-300"
             style={{ width: `${roadmap.progress_percentage}%` }}
           />
         </div>
-      </div>
+      </section>
 
       {error && (
-        <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 p-3 text-xs text-rose-500">
+        <div role="alert" className="pp-alert-error">
           {error}
         </div>
       )}
 
-      {/* Weekly Timeline */}
-      <div className="space-y-6">
+      {/* Weekly Milestone Sections */}
+      <div className="space-y-5">
         {Object.entries(groupedByWeek).map(([week, topics]) => (
-          <div key={week} className="glass-card p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-              <h2 className="font-bold text-base">Week {week} Targets</h2>
-              <span className="text-xs text-slate-500">
+          <section key={week} className="pp-card overflow-hidden">
+            <div className="px-6 py-3.5 border-b border-line bg-subtle/40 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <h2 className="font-semibold text-sm text-ink">Week {week} Milestones</h2>
+                <Badge tone="neutral">
+                  {topics.filter((t) => t.status === 'completed').length}/{topics.length} done
+                </Badge>
+              </div>
+              <span className="font-mono text-xs text-ink-muted tabular-nums">
                 {topics.reduce((sum, t) => sum + t.estimated_hours, 0).toFixed(1)}h total
               </span>
             </div>
 
-            <div className="space-y-3">
+            <div className="divide-y divide-line">
               {topics.map((topic) => (
                 <div
                   key={topic.id}
-                  className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+                  className="px-6 py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
                 >
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2">
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
                       {topic.status === 'completed' ? (
-                        <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                        <CheckCircle2 className="h-4 w-4 text-status-success shrink-0" />
                       ) : topic.status === 'in_progress' ? (
-                        <Clock className="h-4 w-4 text-amber-500 shrink-0" />
+                        <Clock className="h-4 w-4 text-status-warning shrink-0" />
                       ) : (
-                        <Circle className="h-4 w-4 text-slate-400 shrink-0" />
+                        <Circle className="h-4 w-4 text-ink-faint shrink-0" />
                       )}
-                      <h3 className="font-semibold text-sm">{topic.title}</h3>
-                      <span className="text-xs text-slate-500">({topic.estimated_hours}h)</span>
+                      <h3 className="font-semibold text-sm text-ink">{topic.title}</h3>
+                      <span className="font-mono text-xs text-ink-faint tabular-nums">
+                        ({topic.estimated_hours}h)
+                      </span>
                     </div>
-                    <p className="text-xs text-slate-600 dark:text-slate-400">{topic.description}</p>
+                    <p className="text-xs text-ink-muted leading-relaxed">{topic.description}</p>
                     {topic.prerequisites.length > 0 && (
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-ink-faint">
                         Prerequisites: {topic.prerequisites.join(', ')}
                       </p>
                     )}
@@ -159,7 +174,7 @@ export function RoadmapPage() {
                             href={r.url}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-[11px] text-brand-blue hover:underline"
+                            className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded bg-subtle border border-line text-accent-text hover:border-accent/40 transition-colors"
                           >
                             {r.title} <ExternalLink className="h-3 w-3" />
                           </a>
@@ -169,9 +184,12 @@ export function RoadmapPage() {
                   </div>
 
                   <select
+                    aria-label={`Status for ${topic.title}`}
                     value={topic.status}
-                    onChange={(e) => void handleStatusChange(topic.id, e.target.value as RoadmapTopic['status'])}
-                    className="input-field sm:w-36 text-xs shrink-0"
+                    onChange={(e) =>
+                      void handleStatusChange(topic.id, e.target.value as RoadmapTopic['status'])
+                    }
+                    className="pp-input sm:w-36 text-xs shrink-0 py-1.5"
                   >
                     <option value="pending">Pending</option>
                     <option value="in_progress">In Progress</option>
@@ -180,7 +198,7 @@ export function RoadmapPage() {
                 </div>
               ))}
             </div>
-          </div>
+          </section>
         ))}
       </div>
     </div>

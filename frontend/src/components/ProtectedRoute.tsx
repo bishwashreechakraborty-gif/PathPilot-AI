@@ -8,10 +8,10 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-navy-950">
+      <div className="min-h-screen flex items-center justify-center bg-canvas">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-10 w-10 rounded-full border-4 border-brand-purple border-t-transparent animate-spin" />
-          <p className="text-sm text-slate-500 dark:text-slate-400">Loading PathPilot AI...</p>
+          <div className="h-8 w-8 rounded-full border-2 border-accent border-t-transparent animate-spin" />
+          <p className="text-xs font-medium text-ink-muted">Loading workspace...</p>
         </div>
       </div>
     );

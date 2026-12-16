@@ -1,12 +1,7 @@
 import { useEffect, useState } from 'react';
-import {
-  CheckCircle2,
-  ExternalLink,
-  Lightbulb,
-  RefreshCw,
-  Sparkles,
-} from 'lucide-react';
+import { CheckCircle2, ExternalLink, Lightbulb, RefreshCw } from 'lucide-react';
 import { api, ApiError } from '../api/client';
+import { Badge, EmptyState, PageHeader, PageSkeleton } from '../components/ui';
 import { useToast } from '../context/ToastContext';
 import type { RecommendationItem } from '../types';
 
@@ -59,93 +54,83 @@ export function RecommendationsPage() {
 
   const visible = items.filter((i) => (filter === 'all' ? true : i.status === filter));
 
-  if (loading) {
-    return (
-      <div className="space-y-4 animate-pulse">
-        {[...Array(3)].map((_, i) => (
-          <div key={i} className="h-32 glass-card bg-slate-200/50 dark:bg-navy-800/50" />
-        ))}
-      </div>
-    );
-  }
+  if (loading) return <PageSkeleton rows={3} />;
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Lightbulb className="h-6 w-6 text-brand-purple" />
-            Personalized Learning Recommendations
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Explainable, prerequisite-ordered topics matched to your career goal, skill gaps, and study style.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <select
-            aria-label="Filter recommendations by status"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value as typeof filter)}
-            className="input-field w-36 text-xs"
-          >
-            <option value="all">All ({items.length})</option>
-            <option value="active">Active ({items.filter((i) => i.status === 'active').length})</option>
-            <option value="completed">Completed ({items.filter((i) => i.status === 'completed').length})</option>
-          </select>
-          <button onClick={() => void handleRefresh()} disabled={refreshing} className="btn-primary text-xs">
-            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-            Refresh
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="Career & Readiness"
+        title="Personalized Recommendations"
+        description="Explainable, prerequisite-ordered topics matched to your career goal, skill gaps, study hours, and preferred learning style."
+        actions={
+          <>
+            <select
+              aria-label="Filter recommendations by status"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value as typeof filter)}
+              className="pp-input w-36 text-xs py-1.5"
+            >
+              <option value="all">All ({items.length})</option>
+              <option value="active">Active ({items.filter((i) => i.status === 'active').length})</option>
+              <option value="completed">Completed ({items.filter((i) => i.status === 'completed').length})</option>
+            </select>
+            <button onClick={() => void handleRefresh()} disabled={refreshing} className="pp-btn-primary text-xs">
+              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+              Refresh
+            </button>
+          </>
+        }
+      />
 
       {error && (
-        <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 p-4 text-xs text-rose-500">
+        <div role="alert" className="pp-alert-error p-4">
           {error}
         </div>
       )}
 
       {visible.length === 0 ? (
-        <div className="glass-card p-10 text-center text-sm text-slate-500 dark:text-slate-400">
-          No recommendations match this filter. Try refreshing recommendations or completing a diagnostic quiz.
-        </div>
+        <EmptyState
+          icon={Lightbulb}
+          title="No recommendations match this filter"
+          description="Try switching the filter or refreshing recommendations to generate an updated prioritized plan."
+          action={
+            <button onClick={() => void handleRefresh()} className="pp-btn-secondary text-xs">
+              Refresh Recommendations
+            </button>
+          }
+        />
       ) : (
         <div className="space-y-4">
           {visible.map((rec) => (
-            <div key={rec.id} className="glass-card p-6 space-y-3">
+            <article key={rec.id} className="pp-card p-6 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-brand-purple/15 text-brand-purple dark:text-purple-300">
-                    Priority #{rec.priority_rank}
-                  </span>
-                  <h2 className="text-base font-bold">{rec.skill_name}</h2>
-                  <span className="text-xs px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-navy-800 text-slate-600 dark:text-slate-300">
-                    {rec.category}
-                  </span>
-                  <span className="text-xs text-slate-500">
-                    Gap: {rec.skill_gap.toFixed(0)}% • {rec.estimated_hours}h est.
+                  <Badge tone="accent">Priority #{rec.priority_rank}</Badge>
+                  <h2 className="text-base font-semibold text-ink">{rec.skill_name}</h2>
+                  <Badge tone="neutral">{rec.category}</Badge>
+                  <span className="font-mono text-xs text-ink-faint tabular-nums">
+                    Gap {rec.skill_gap.toFixed(0)}% · {rec.estimated_hours}h est.
                   </span>
                 </div>
 
                 {rec.status === 'completed' ? (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-500">
-                    <CheckCircle2 className="h-4 w-4" /> Completed
-                  </span>
+                  <Badge tone="success">
+                    <CheckCircle2 className="h-3.5 w-3.5" /> Completed
+                  </Badge>
                 ) : (
-                  <button onClick={() => void handleComplete(rec)} className="btn-secondary text-xs">
-                    <Sparkles className="h-3.5 w-3.5 text-brand-purple" />
+                  <button
+                    onClick={() => void handleComplete(rec)}
+                    className="pp-btn-secondary text-xs py-1.5 px-3"
+                  >
                     Mark Completed
                   </button>
                 )}
               </div>
 
-              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                {rec.reason}
-              </p>
+              <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">{rec.reason}</p>
 
               {rec.prerequisites.length > 0 && (
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] text-ink-faint">
                   Prerequisites: {rec.prerequisites.join(', ')}
                 </p>
               )}
@@ -158,15 +143,16 @@ export function RecommendationsPage() {
                       href={res.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-[11px] px-3 py-1 rounded-lg bg-brand-blue/10 text-brand-blue hover:underline"
+                      className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-md bg-subtle border border-line text-accent-text hover:border-accent/40 transition-colors"
                     >
-                      {res.title} ({res.resource_type}, {res.difficulty})
+                      <span>{res.title}</span>
+                      <span className="text-ink-faint">({res.resource_type})</span>
                       <ExternalLink className="h-3 w-3" />
                     </a>
                   ))}
                 </div>
               )}
-            </div>
+            </article>
           ))}
         </div>
       )}

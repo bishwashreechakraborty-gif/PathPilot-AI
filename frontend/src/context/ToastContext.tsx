@@ -42,26 +42,26 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={t.id}
             role="status"
-            className={`pointer-events-auto flex items-start gap-2.5 rounded-xl border px-4 py-3 text-xs font-medium shadow-lg backdrop-blur-md transition ${
+            className={`pointer-events-auto flex items-start gap-2.5 rounded-lg border px-4 py-3 text-xs font-medium shadow-elevated bg-surface text-ink transition pp-fade-in ${
               t.kind === 'success'
-                ? 'bg-emerald-950/90 border-emerald-500/40 text-emerald-100'
+                ? 'border-status-success-border'
                 : t.kind === 'error'
-                ? 'bg-rose-950/90 border-rose-500/40 text-rose-100'
-                : 'bg-navy-900/95 border-slate-700 text-slate-100'
+                ? 'border-status-danger-border'
+                : 'border-line-strong'
             }`}
           >
             {t.kind === 'success' ? (
-              <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+              <CheckCircle2 className="h-4 w-4 text-status-success shrink-0 mt-0.5" />
             ) : t.kind === 'error' ? (
-              <AlertCircle className="h-4 w-4 text-rose-400 shrink-0 mt-0.5" />
+              <AlertCircle className="h-4 w-4 text-status-danger shrink-0 mt-0.5" />
             ) : (
-              <Info className="h-4 w-4 text-blue-400 shrink-0 mt-0.5" />
+              <Info className="h-4 w-4 text-accent-text shrink-0 mt-0.5" />
             )}
             <span className="flex-1 leading-relaxed">{t.message}</span>
             <button
               onClick={() => dismiss(t.id)}
               aria-label="Dismiss notification"
-              className="text-slate-400 hover:text-white"
+              className="text-ink-faint hover:text-ink"
             >
               <X className="h-3.5 w-3.5" />
             </button>
