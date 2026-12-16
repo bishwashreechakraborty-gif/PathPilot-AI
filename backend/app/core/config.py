@@ -50,6 +50,17 @@ class Settings(BaseSettings):
     RATE_LIMIT_AI: str = "30/minute"
     RATE_LIMIT_AUTH: str = "20/minute"
 
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def normalize_postgres_driver(cls, v: str) -> str:
+        """Ensure Render postgres:// or postgresql:// URLs use installed psycopg v3 driver."""
+        if isinstance(v, str):
+            if v.startswith("postgres://"):
+                return v.replace("postgres://", "postgresql+psycopg://", 1)
+            if v.startswith("postgresql://"):
+                return v.replace("postgresql://", "postgresql+psycopg://", 1)
+        return v
+
     @field_validator("RAG_CHUNK_OVERLAP")
     @classmethod
     def validate_overlap(cls, v: int, info) -> int:

@@ -1,0 +1,58 @@
+# Render Blueprint Specification for PathPilot AI
+# Docs: https://docs.render.com/blueprint-spec
+# Note: Free-tier Render Web Services use ephemeral local storage; upgrade to a paid disk
+# mounted at /app/data for persistent PDF uploads and ChromaDB embeddings across redeploys.
+
+databases:
+  - name: pathpilot-db
+    databaseName: pathpilot_db
+    user: pathpilot
+    plan: free
+
+services:
+  - type: web
+    name: pathpilot-ai-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: AUTO_CREATE_TABLES
+        value: "false"
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pathpilot-db
+          property: connectionString
+      - key: CORS_ORIGINS
+        value: https://pathpilot-ai-app.onrender.com
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: CHROMA_PERSIST_DIR
+        value: /app/data/chroma_db
+      - key: UPLOAD_DIR
+        value: /app/data/uploads
+
+  - type: web
+    name: pathpilot-ai-app
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeploy: true
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        value: https://pathpilot-ai-backend-mma2.onrender.com/api

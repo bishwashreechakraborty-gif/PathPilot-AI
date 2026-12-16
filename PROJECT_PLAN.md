@@ -24,7 +24,7 @@
 | Machine Learning | Scikit-learn, NumPy, Pandas | Cosine similarity career matching, skill-gap scoring, content-based topic ranking, exploratory K-Means |
 | Security | JWT (`PyJWT` / `python-jose`), `pwdlib` / `passlib` (`bcrypt`), SlowAPI rate limiting, strict MIME/magic-byte PDF validation | Student isolation, safe untrusted-document handling, API key protection |
 | Testing & QA | Pytest, FastAPI TestClient, Vitest, React Testing Library | Automated unit, integration, ML evaluation, and frontend component tests |
-| Deployment | Docker, Docker Compose, Vercel-ready frontend, Render/Railway/Fly-ready backend | Reproducible local and cloud deployment |
+| Deployment | Docker, Docker Compose, Render Static Site (frontend) + Render Web Service & PostgreSQL (backend) | Reproducible local and Render cloud deployment |
 
 ## 4. Implementation Roadmap (Strict 16-Priority Order)
 1. **Priority 1 — Planning & Architecture:** `PROJECT_PLAN.md`, `ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `IMPLEMENTATION_CHECKLIST.md`.

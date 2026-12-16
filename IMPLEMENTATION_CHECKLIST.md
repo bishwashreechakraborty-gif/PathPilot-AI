@@ -85,7 +85,7 @@ Track progress strictly in priority order. Each milestone is marked `[x]` only a
 - [x] Run full Pytest backend & integration test suite + Vitest frontend component tests
 
 ## Priority 15: Dockerization and Deployment Preparation
-- [x] Create `backend/Dockerfile`, `frontend/Dockerfile` (Nginx), `frontend/vercel.json`, and `docker-compose.yml`
+- [x] Create `backend/Dockerfile`, `frontend/Dockerfile` (Nginx), `render.yaml`, and `docker-compose.yml`
 - [ ] Run `docker compose up --build` on host with active Docker daemon (blocked in sandboxed environment)
 
 ## Priority 16: Documentation and Portfolio Presentation

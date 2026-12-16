@@ -18,6 +18,18 @@ docker compose up --build -d
 - **Backend:** Multi-stage CPU-PyTorch build running as non-root `appuser`, executes `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000`, persists uploads & ChromaDB in `backend_data` volume.
 - **Frontend:** Multi-stage Vite build served by Nginx on port `3000` (proxies `/api/` to `backend:8000`).
 
-## 3. Cloud Hosting (Vercel Frontend + Container Backend)
-- **Frontend (Vercel):** Root directory `frontend/`, build command `npm run build`, output directory `dist/`, SPA rewrite rules in `frontend/vercel.json`, set `VITE_API_URL=https://your-backend-domain.com/api`.
-- **Backend (Render / Railway / Fly.io):** Deploy `backend/Dockerfile` with managed PostgreSQL, persistent volume mounted at `/app/data`, and production environment variables configured.
+## 3. Cloud Hosting on Render (`render.yaml` Blueprint)
+PathPilot AI deploys on **Render** using the Blueprint specification in `render.yaml`:
+
+- **Frontend (Render Static Site):**
+  - Root Directory: `frontend`
+  - Build Command: `npm ci && npm run build`
+  - Publish Directory: `dist`
+  - Rewrite Rule: `/*` -> `/index.html` (supports client-side React Router paths)
+  - Environment Variable: `VITE_API_URL=https://pathpilot-ai-backend-mma2.onrender.com/api`
+  - Live URL: `https://pathpilot-ai-app.onrender.com`
+- **Backend (Render Web Service + Managed PostgreSQL):**
+  - Dockerfile: `backend/Dockerfile` (runs `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}` as non-root `appuser`)
+  - Health Check Path: `/api/health`
+  - Environment Variables: `APP_ENV=production`, `DEBUG=false`, `AUTO_CREATE_TABLES=false`, `JWT_SECRET_KEY`, `DATABASE_URL` (auto-normalized to `postgresql+psycopg://`), `CORS_ORIGINS=https://pathpilot-ai-app.onrender.com`, `GEMINI_API_KEY`, `CHROMA_PERSIST_DIR=/app/data/chroma_db`, `UPLOAD_DIR=/app/data/uploads`
+  - Live API & Health Check: `https://pathpilot-ai-backend-mma2.onrender.com/api/health`

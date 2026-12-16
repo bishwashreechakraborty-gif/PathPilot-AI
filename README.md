@@ -6,6 +6,7 @@
 [![Frontend React](https://img.shields.io/badge/Frontend-React_18_+_TypeScript-244B3B?style=flat-square)](https://react.dev/)
 [![AI LangGraph + Gemini](https://img.shields.io/badge/AI-LangGraph_+_Gemini-78917B?style=flat-square)](https://langchain-ai.github.io/langgraph/)
 [![Database PostgreSQL + ChromaDB](https://img.shields.io/badge/Data-PostgreSQL_16_+_ChromaDB-78917B?style=flat-square)](https://www.postgresql.org/)
+[![Hosted on Render](https://img.shields.io/badge/Hosted_on-Render-244B3B?style=flat-square)](https://pathpilot-ai-app.onrender.com)
 [![License MIT](https://img.shields.io/badge/License-MIT-D8CBB5?style=flat-square)](LICENSE)
 
 PathPilot AI helps Computer Science and engineering students turn scattered lecture PDFs, self-assessments, coding repositories, and career goals into a structured, measurable preparation plan. Instead of offering an ungrounded chatbot, the platform combines grounded Retrieval-Augmented Generation (RAG), deterministic Machine Learning skill-gap scoring, a LangGraph multi-agent orchestrator, a NetworkX skill knowledge graph, and real-time portfolio and resume analysis inside a responsive SaaS web application.
@@ -14,20 +15,21 @@ PathPilot AI helps Computer Science and engineering students turn scattered lect
 
 ## Table of Contents
 1. [Live Application](#live-application)
-2. [Problem Statement & Target Audience](#problem-statement--target-audience)
+2. [Problem Statement & Objectives](#problem-statement--objectives)
 3. [Implemented Features](#implemented-features)
 4. [Visual Design & Theme System](#visual-design--theme-system)
 5. [Screenshots & Demo](#screenshots--demo)
 6. [Technology Stack](#technology-stack)
-7. [System Architecture](#system-architecture)
-8. [Project Structure](#project-structure)
-9. [Installation & Local Development](#installation--local-development)
-10. [Environment Variables](#environment-variables)
-11. [Render Deployment](#render-deployment)
-12. [Testing & ML Evaluation](#testing--ml-evaluation)
-13. [Limitations & Future Roadmap](#limitations--future-roadmap)
-14. [Additional Documentation](#additional-documentation)
-15. [License](#license)
+7. [System Architecture & AI/ML Details](#system-architecture--aiml-details)
+8. [Database & API Overview](#database--api-overview)
+9. [Project Structure](#project-structure)
+10. [Installation & Local Development](#installation--local-development)
+11. [Environment Variables](#environment-variables)
+12. [Render Deployment](#render-deployment)
+13. [Testing & ML Evaluation](#testing--ml-evaluation)
+14. [Limitations & Future Roadmap](#limitations--future-roadmap)
+15. [Additional Documentation & Contributors](#additional-documentation--contributors)
+16. [License](#license)
 
 ---
 
@@ -45,7 +47,7 @@ PathPilot AI is deployed as two separate services on Render: a static React Sing
 
 ---
 
-## Problem Statement & Target Audience
+## Problem Statement & Objectives
 
 ### Target Audience
 - Undergraduate Computer Science and engineering students.
@@ -57,6 +59,11 @@ PathPilot AI is deployed as two separate services on Render: a static React Sing
 - **Unclear career readiness:** Students see exact skill gaps against 7 seeded engineering roles, composite readiness across 4 evidence pillars, and ATS resume keyword alignment against real job descriptions.
 - **Static checklists:** Roadmaps, weekly adaptive study planners, and recommendations automatically recalculate when quiz scores or topic completions change.
 - **Unverified AI claims:** Deterministic math (quiz grading, cosine similarity, ATS coverage, readiness weights) runs strictly in Python services while LLM reasoning is bounded to synthesis, MCQ authoring, resume tips, and rubric coaching.
+
+### Core Objectives
+1. Isolate every student's PDFs, embeddings, quizzes, interviews, and roadmaps behind JWT authentication and object-level ownership guards.
+2. Pair Gemini LLM reasoning cleanly with deterministic local fallback logic so evaluation and development run reliably with or without external API keys.
+3. Unify learning telemetry, GitHub repository audits, ATS resume matching, and job tracking under a single explainable placement-readiness model.
 
 ---
 
@@ -142,15 +149,14 @@ Every dependency below is verified in [backend/requirements.txt](backend/require
 
 ---
 
-## System Architecture
+## System Architecture & AI/ML Details
 
 ### Request & Data Flow
 1. **Frontend to Backend:** The React SPA (`frontend/src/api/client.ts`) sends typed `fetch` requests to `VITE_API_URL` (or `/api` in Vite dev / Nginx proxy), attaching `Authorization: Bearer <jwt>` headers automatically and normalizing errors through `ApiError`.
 2. **Authentication Flow:** Registration hashes passwords with Bcrypt, login issues time-limited HS256 JWT tokens, and protected FastAPI dependencies (`get_current_user`) validate signatures and inject the authenticated `User` on every private endpoint.
-3. **Database Interaction:** FastAPI routers delegate to pure services using SQLAlchemy 2.0 sessions across 26 normalized relational tables managed by Alembic (`cdf522d66a01` initial + `e5c6eb1f06fb` advanced modules).
-4. **RAG Document Processing:** Uploaded PDFs are checked for `%PDF-` headers and size caps, extracted per page via PyMuPDF, split into 700-character chunks (120 overlap), embedded via Sentence Transformers (or deterministic 384-d offline fallback), and stored in ChromaDB with mandatory `user_id` metadata filters plus `<untrusted_document_context>` prompt wrappers.
-5. **AI Agent Orchestration:** `backend/app/agents/orchestrator.py` runs a LangGraph `StateGraph` where a Coordinator classifies intent (Gemini-assisted or deterministic keyword fallback) and routes to Tutor, Skill Analysis, Career Planning, Quiz, or Progress agents while persisting every turn and trace to PostgreSQL/SQLite.
-6. **ML Recommendations & Readiness:** `backend/app/ml/` computes deterministic gaps (`max(0, target - current)`), cosine-similarity career rankings, and topologically sorted resource recommendations; `networkx.DiGraph` models prerequisite unlock paths; `readiness_service.py` aggregates Skills (`40%`), Aptitude (`25%`), Portfolio/ATS (`20%`), and Mock Interviews (`15%`).
+3. **RAG Document Processing:** Uploaded PDFs are checked for `%PDF-` headers and size caps, extracted per page via PyMuPDF, split into 700-character chunks (120 overlap), embedded via Sentence Transformers (`all-MiniLM-L6-v2` or deterministic 384-d offline hash fallback), and stored in ChromaDB with mandatory `user_id` metadata filters plus `<untrusted_document_context>` prompt wrappers.
+4. **AI Agent Orchestration:** `backend/app/agents/orchestrator.py` runs a LangGraph `StateGraph` where a Coordinator classifies intent (Gemini-assisted or deterministic keyword fallback) and routes to Tutor, Skill Analysis, Career Planning, Quiz, or Progress agents while persisting every turn and trace to PostgreSQL/SQLite.
+5. **ML Recommendations & Readiness:** `backend/app/ml/` computes deterministic gaps (`max(0, target - current)`), cosine-similarity career rankings, and topologically sorted resource recommendations; `networkx.DiGraph` models prerequisite unlock paths; `readiness_service.py` aggregates Skills (`40%`), Aptitude (`25%`), Portfolio/ATS (`20%`), and Mock Interviews (`15%`).
 
 ```mermaid
 flowchart LR
@@ -166,6 +172,29 @@ flowchart LR
     RAG --> GEM["Google Gemini API (or Deterministic Fallback)"]
     LG --> GEM
 ```
+
+---
+
+## Database & API Overview
+
+### Database Configuration
+- **Relational Schema (`backend/app/models/` + Alembic):** 26 normalized SQLAlchemy 2.0 tables managed across two migrations (`cdf522d66a01_initial_schema.py` and `e5c6eb1f06fb_advanced_modules.py`), covering users, profiles, careers, skills, documents, conversations/messages, quizzes/attempts, roadmaps, recommendations, resume analyses, mock interviews, GitHub audits, weekly planners, job postings/applications, and achievements.
+- **PostgreSQL Driver Normalization:** `Settings.normalize_postgres_driver` automatically converts `postgres://` and `postgresql://` Render connection strings to `postgresql+psycopg://` for SQLAlchemy and Alembic compatibility.
+- **Vector Storage:** ChromaDB `PersistentClient` (`pathpilot_documents`) stores chunk embeddings alongside per-user ownership metadata (`user_id`).
+
+### REST API Endpoints (`/api`)
+Interactive OpenAPI/Swagger documentation is available locally at `http://localhost:8000/docs` and documented in full in [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md).
+
+| Domain | Endpoints | Auth & Protection |
+| :--- | :--- | :--- |
+| **System & Health** | `GET /api/health` | Public (`SELECT 1` DB check + LLM mode) |
+| **Auth & Profile** | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `GET/PUT /api/profile` | JWT Bearer (`20/min` auth rate limit) |
+| **Documents & RAG** | `POST /api/documents/upload`, `GET/DELETE /api/documents/{id}`, `POST /api/chat`, `GET/DELETE /api/conversations` | JWT Bearer + per-user SQL/Chroma isolation |
+| **Multi-Agent & Quizzes** | `POST /api/agents/run`, `POST /api/quizzes/generate`, `POST /api/quizzes/{id}/submit`, `GET /api/quizzes/history` | JWT Bearer + `409 Conflict` duplicate guard |
+| **Skills, ML & Roadmap** | `GET /api/skills`, `GET /api/skills/gaps`, `GET /api/careers`, `GET/POST /api/recommendations`, `GET/POST/PATCH /api/roadmap` | JWT Bearer |
+| **Dashboard & Reports** | `GET /api/dashboard/summary`, `GET /api/dashboard/analytics`, `GET /api/reports/{progress\|skills\|roadmap}` | JWT Bearer (ReportLab PDF stream) |
+| **Readiness, Resume & Interviews** | `GET /api/readiness`, `POST/GET/DELETE /api/resumes`, `POST/GET /api/interviews` | JWT Bearer |
+| **GitHub, Planner, Jobs, Graph & Showcase** | `POST/GET /api/github/*`, `GET/POST/PATCH /api/planner`, `GET/POST/DELETE /api/jobs`, `GET /api/knowledge-graph`, `GET /api/achievements`, `GET /api/showcase` | JWT Bearer (`X-GitHub-Token` optional header) |
 
 ---
 
@@ -224,6 +253,7 @@ PathPilot AI/
 │   └── TESTING.md
 ├── scripts/dev_seed.py                 # Standalone DB initialization & idempotent seeding script
 ├── tests/                              # 8 Pytest modules + conftest.py
+├── render.yaml                         # Render Blueprint (PostgreSQL + Backend Web + Frontend Static Site)
 ├── docker-compose.yml
 ├── .env.example
 └── LICENSE
@@ -325,28 +355,33 @@ All backend settings are validated in [backend/app/core/config.py](backend/app/c
 
 ## Render Deployment
 
-PathPilot AI runs in production across two Render services backed by managed PostgreSQL.
+PathPilot AI runs in production across two Render services backed by managed PostgreSQL and defined declaratively in [render.yaml](render.yaml).
 
-### 1. Backend — Render Web Service
-- **Source Repository Root / Service Root:** Repository root with Docker ([backend/Dockerfile](backend/Dockerfile)) **or** native Python root directory `backend/`.
-- **Option A (Docker Web Service — Recommended, matches `backend/Dockerfile`):**
-  - Dockerfile Path: `backend/Dockerfile` (installs CPU-only PyTorch, runs as non-root `appuser`, executes `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000`).
-  - Persistent Disk: Mount at `/app/data` so uploaded PDFs and ChromaDB vectors survive restarts.
-- **Option B (Python Web Service with Root Directory `backend`):**
-  - **Build Command:** `pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt`
-  - **Start Command:** `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-- **Backend Environment Variables (Render Dashboard):**
+### Option A: One-Click Blueprint Deployment (`render.yaml`)
+1. Push your repository to GitHub with [render.yaml](render.yaml) at the repository root.
+2. In the Render Dashboard, choose **New -> Blueprint** and connect `https://github.com/bishwashreechakraborty-gif/PathPilot-AI`.
+3. Provide your secret `GEMINI_API_KEY` when prompted (`JWT_SECRET_KEY` and `DATABASE_URL` are wired automatically via `generateValue` and `fromDatabase`).
+
+### Option B: Manual Service Setup
+
+#### 1. Backend — Render Web Service
+- **Runtime:** Docker (`Dockerfile Path: ./backend/Dockerfile`, `Docker Context: ./backend`) or native Python Web Service (`Root Directory: backend`).
+- **Docker Startup:** `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}` running as non-root `appuser`.
+- **Native Python Alternative:**
+  - Build Command: `pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt`
+  - Start Command: `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- **Backend Environment Variables:**
   - `APP_ENV=production`
   - `DEBUG=false`
-  - `JWT_SECRET_KEY=<32+ char random secret>`
-  - `DATABASE_URL=<Render PostgreSQL Internal/External URL using postgresql+psycopg://...>`
   - `AUTO_CREATE_TABLES=false`
+  - `JWT_SECRET_KEY=<32+ char random secret>`
+  - `DATABASE_URL=<Render PostgreSQL URL>`
   - `CORS_ORIGINS=https://pathpilot-ai-app.onrender.com`
   - `GEMINI_API_KEY=<your Google AI Studio key>`
-  - `CHROMA_PERSIST_DIR=/app/data/chroma_db` and `UPLOAD_DIR=/app/data/uploads` (matching persistent disk mount)
+  - `CHROMA_PERSIST_DIR=/app/data/chroma_db` and `UPLOAD_DIR=/app/data/uploads` (mount a persistent disk at `/app/data` on paid instances for durable file/vector storage)
 - **Health Check Path:** `/api/health`
 
-### 2. Frontend — Render Static Site
+#### 2. Frontend — Render Static Site
 - **Root Directory:** `frontend`
 - **Build Command:** `npm ci && npm run build`
 - **Publish Directory:** `dist`
@@ -354,7 +389,7 @@ PathPilot AI runs in production across two Render services backed by managed Pos
 - **Frontend Environment Variable:**
   - `VITE_API_URL=https://pathpilot-ai-backend-mma2.onrender.com/api`
 
-### 3. Deployment Verification
+#### 3. Deployment Verification
 ```powershell
 # Confirm backend health & database connectivity
 Invoke-RestMethod -Uri "https://pathpilot-ai-backend-mma2.onrender.com/api/health"
@@ -407,8 +442,9 @@ backend\.venv\Scripts\python.exe ml/evaluation/evaluate.py
 
 ---
 
-## Additional Documentation
+## Additional Documentation & Contributors
 
+### Documentation
 - [System Architecture](docs/ARCHITECTURE.md)
 - [Database Schema & ER Diagram](docs/DATABASE_SCHEMA.md)
 - [REST API Reference](docs/API_DOCUMENTATION.md)
@@ -418,6 +454,10 @@ backend\.venv\Scripts\python.exe ml/evaluation/evaluate.py
 - [Deployment Guide](docs/DEPLOYMENT.md)
 - [Testing Guide](docs/TESTING.md)
 - [Live Demo Script](docs/DEMO_SCRIPT.md)
+
+### Contributors
+- **Bishwashree Chakraborty** — Repository Maintainer ([GitHub](https://github.com/bishwashreechakraborty-gif/PathPilot-AI))
+- Contributions, bug reports, and pull requests are welcome via GitHub Issues and PRs.
 
 ---
 
